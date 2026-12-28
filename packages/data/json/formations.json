@@ -1,0 +1,69 @@
+{
+  "formations": [
+    {"id": "4-2-3-1", "name": "4-2-3-1", "styleId": "balanced", "slots": [
+      {"id": "GK", "ipSlot": "GK", "oopSlot": "GK", "ipRole": "ip-ball-playing-goalkeeper", "oopRole": "oop-sweeper-keeper", "ipWeight": 0.5},
+      {"id": "DL", "ipSlot": "DL", "oopSlot": "DL", "ipRole": "ip-wing-back", "oopRole": "oop-pressing-full-back", "ipWeight": 0.5},
+      {"id": "DCL", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-ball-playing-centre-back", "oopRole": "oop-covering-centre-back", "ipWeight": 0.5},
+      {"id": "DCR", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-centre-back", "oopRole": "oop-stopping-centre-back", "ipWeight": 0.5},
+      {"id": "DR", "ipSlot": "DR", "oopSlot": "DR", "ipRole": "ip-inside-full-back", "oopRole": "oop-holding-full-back", "ipWeight": 0.5},
+      {"id": "DML", "ipSlot": "DM", "oopSlot": "DM", "ipRole": "ip-deep-lying-playmaker", "oopRole": "oop-screening-defensive-midfielder", "ipWeight": 0.5},
+      {"id": "DMR", "ipSlot": "DM", "oopSlot": "DM", "ipRole": "ip-box-to-box-midfielder", "oopRole": "oop-pressing-defensive-midfielder", "ipWeight": 0.5},
+      {"id": "AML", "ipSlot": "AML", "oopSlot": "AML", "ipRole": "ip-inside-forward", "oopRole": "oop-tracking-winger", "ipWeight": 0.5},
+      {"id": "AMC", "ipSlot": "AMC", "oopSlot": "AMC", "ipRole": "ip-advanced-playmaker", "oopRole": "oop-attacking-midfielder", "ipWeight": 0.5},
+      {"id": "AMR", "ipSlot": "AMR", "oopSlot": "AMR", "ipRole": "ip-winger", "oopRole": "oop-winger", "ipWeight": 0.5},
+      {"id": "ST", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-centre-forward", "oopRole": "oop-centre-forward", "ipWeight": 0.5}
+    ]},
+    {"id": "4-3-3", "name": "4-3-3 (4-5-1 out of possession)", "styleId": "possession", "slots": [
+      {"id": "GK", "ipSlot": "GK", "oopSlot": "GK", "ipRole": "ip-ball-playing-goalkeeper", "oopRole": "oop-sweeper-keeper", "ipWeight": 0.5},
+      {"id": "DL", "ipSlot": "DL", "oopSlot": "DL", "ipRole": "ip-wing-back", "oopRole": "oop-pressing-full-back", "ipWeight": 0.5},
+      {"id": "DCL", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-ball-playing-centre-back", "oopRole": "oop-covering-centre-back", "ipWeight": 0.5},
+      {"id": "DCR", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-centre-back", "oopRole": "oop-stopping-centre-back", "ipWeight": 0.5},
+      {"id": "DR", "ipSlot": "DR", "oopSlot": "DR", "ipRole": "ip-inside-full-back", "oopRole": "oop-holding-full-back", "ipWeight": 0.5},
+      {"id": "DM", "ipSlot": "DM", "oopSlot": "DM", "ipRole": "ip-half-back", "oopRole": "oop-screening-defensive-midfielder", "ipWeight": 0.5},
+      {"id": "MCL", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-midfield-playmaker", "oopRole": "oop-central-midfielder", "ipWeight": 0.5},
+      {"id": "MCR", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-channel-midfielder", "oopRole": "oop-pressing-central-midfielder", "ipWeight": 0.5},
+      {"id": "AML", "ipSlot": "AML", "oopSlot": "ML", "ipRole": "ip-inside-forward", "oopRole": "oop-tracking-wide-midfielder", "ipWeight": 0.5},
+      {"id": "AMR", "ipSlot": "AMR", "oopSlot": "MR", "ipRole": "ip-winger", "oopRole": "oop-tracking-wide-midfielder", "ipWeight": 0.5},
+      {"id": "ST", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-false-nine", "oopRole": "oop-centre-forward", "ipWeight": 0.5}
+    ]},
+    {"id": "3-4-2-1", "name": "3-4-2-1", "styleId": "high-press", "slots": [
+      {"id": "GK", "ipSlot": "GK", "oopSlot": "GK", "ipRole": "ip-ball-playing-goalkeeper", "oopRole": "oop-sweeper-keeper", "ipWeight": 0.5},
+      {"id": "DCL", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-wide-centre-back", "oopRole": "oop-covering-wide-centre-back", "ipWeight": 0.5},
+      {"id": "DCC", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-ball-playing-centre-back", "oopRole": "oop-covering-centre-back", "ipWeight": 0.5},
+      {"id": "DCR", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-wide-centre-back", "oopRole": "oop-stopping-wide-centre-back", "ipWeight": 0.5},
+      {"id": "WBL", "ipSlot": "WBL", "oopSlot": "WBL", "ipRole": "ip-advanced-wing-back", "oopRole": "oop-pressing-wing-back", "ipWeight": 0.5},
+      {"id": "WBR", "ipSlot": "WBR", "oopSlot": "WBR", "ipRole": "ip-wing-back", "oopRole": "oop-holding-wing-back", "ipWeight": 0.5},
+      {"id": "MCL", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-midfield-playmaker", "oopRole": "oop-screening-central-midfielder", "ipWeight": 0.5},
+      {"id": "MCR", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-central-midfielder", "oopRole": "oop-pressing-central-midfielder", "ipWeight": 0.5},
+      {"id": "AMCL", "ipSlot": "AMC", "oopSlot": "AMC", "ipRole": "ip-advanced-playmaker", "oopRole": "oop-tracking-attacking-midfielder", "ipWeight": 0.5},
+      {"id": "AMCR", "ipSlot": "AMC", "oopSlot": "AMC", "ipRole": "ip-second-striker", "oopRole": "oop-attacking-midfielder", "ipWeight": 0.5},
+      {"id": "ST", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-channel-forward", "oopRole": "oop-centre-forward", "ipWeight": 0.5}
+    ]},
+    {"id": "4-4-2", "name": "4-4-2", "styleId": "counter-attack", "slots": [
+      {"id": "GK", "ipSlot": "GK", "oopSlot": "GK", "ipRole": "ip-ball-playing-goalkeeper", "oopRole": "oop-sweeper-keeper", "ipWeight": 0.5},
+      {"id": "DL", "ipSlot": "DL", "oopSlot": "DL", "ipRole": "ip-wing-back", "oopRole": "oop-pressing-full-back", "ipWeight": 0.5},
+      {"id": "DCL", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-ball-playing-centre-back", "oopRole": "oop-covering-centre-back", "ipWeight": 0.5},
+      {"id": "DCR", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-centre-back", "oopRole": "oop-stopping-centre-back", "ipWeight": 0.5},
+      {"id": "DR", "ipSlot": "DR", "oopSlot": "DR", "ipRole": "ip-inside-full-back", "oopRole": "oop-holding-full-back", "ipWeight": 0.5},
+      {"id": "ML", "ipSlot": "ML", "oopSlot": "ML", "ipRole": "ip-winger", "oopRole": "oop-tracking-wide-midfielder", "ipWeight": 0.5},
+      {"id": "MCL", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-central-midfielder", "oopRole": "oop-screening-central-midfielder", "ipWeight": 0.5},
+      {"id": "MCR", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-channel-midfielder", "oopRole": "oop-pressing-central-midfielder", "ipWeight": 0.5},
+      {"id": "MR", "ipSlot": "MR", "oopSlot": "MR", "ipRole": "ip-wide-midfielder", "oopRole": "oop-wide-midfielder", "ipWeight": 0.5},
+      {"id": "STL", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-target-forward", "oopRole": "oop-central-outlet-centre-forward", "ipWeight": 0.5},
+      {"id": "STR", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-poacher", "oopRole": "oop-tracking-centre-forward", "ipWeight": 0.5}
+    ]},
+    {"id": "5-2-1-2", "name": "5-2-1-2", "styleId": "low-block", "slots": [
+      {"id": "GK", "ipSlot": "GK", "oopSlot": "GK", "ipRole": "ip-ball-playing-goalkeeper", "oopRole": "oop-sweeper-keeper", "ipWeight": 0.5},
+      {"id": "DCL", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-wide-centre-back", "oopRole": "oop-covering-wide-centre-back", "ipWeight": 0.5},
+      {"id": "DCC", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-ball-playing-centre-back", "oopRole": "oop-covering-centre-back", "ipWeight": 0.5},
+      {"id": "DCR", "ipSlot": "DC", "oopSlot": "DC", "ipRole": "ip-wide-centre-back", "oopRole": "oop-stopping-wide-centre-back", "ipWeight": 0.5},
+      {"id": "WBL", "ipSlot": "WBL", "oopSlot": "WBL", "ipRole": "ip-advanced-wing-back", "oopRole": "oop-pressing-wing-back", "ipWeight": 0.5},
+      {"id": "WBR", "ipSlot": "WBR", "oopSlot": "WBR", "ipRole": "ip-wing-back", "oopRole": "oop-holding-wing-back", "ipWeight": 0.5},
+      {"id": "MCL", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-midfield-playmaker", "oopRole": "oop-screening-central-midfielder", "ipWeight": 0.5},
+      {"id": "MCR", "ipSlot": "MC", "oopSlot": "MC", "ipRole": "ip-central-midfielder", "oopRole": "oop-wide-covering-central-midfielder", "ipWeight": 0.5},
+      {"id": "AMC", "ipSlot": "AMC", "oopSlot": "AMC", "ipRole": "ip-attacking-midfielder", "oopRole": "oop-tracking-attacking-midfielder", "ipWeight": 0.5},
+      {"id": "STL", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-deep-lying-forward", "oopRole": "oop-tracking-centre-forward", "ipWeight": 0.5},
+      {"id": "STR", "ipSlot": "ST", "oopSlot": "ST", "ipRole": "ip-channel-forward", "oopRole": "oop-splitting-outlet-centre-forward", "ipWeight": 0.5}
+    ]}
+  ]
+}

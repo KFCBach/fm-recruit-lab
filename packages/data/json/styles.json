@@ -1,0 +1,9 @@
+{
+  "styles": [
+    { "id": "balanced", "name": "Balanced", "description": "No tilt.", "ipWeightShift": 0, "attributeMultipliers": {} },
+    { "id": "high-press", "name": "High press", "description": "Values work without the ball.", "ipWeightShift": -0.15, "attributeMultipliers": { "workRate": 1.3, "stamina": 1.3, "aggression": 1.3, "acceleration": 1.15 } },
+    { "id": "possession", "name": "Possession", "description": "Values passing and control.", "ipWeightShift": 0.15, "attributeMultipliers": { "passing": 1.3, "firstTouch": 1.3, "technique": 1.2, "composure": 1.2, "decisions": 1.15 } },
+    { "id": "counter-attack", "name": "Counter-attack", "description": "Values speed after winning the ball.", "ipWeightShift": 0, "attributeMultipliers": { "pace": 1.3, "acceleration": 1.3, "offTheBall": 1.15, "anticipation": 1.15 } },
+    { "id": "low-block", "name": "Low block", "description": "Values holding shape and defending the box.", "ipWeightShift": -0.2, "attributeMultipliers": { "positioning": 1.3, "concentration": 1.3, "marking": 1.2, "heading": 1.2 } }
+  ]
+}
