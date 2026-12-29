@@ -12,7 +12,7 @@ export interface SlotBaseline {
 
 interface Scored { player: Player; fit: number }
 
-/** Keeps each club's best N. Players without a club are all kept. */
+/** Keeps each club's best N. Everyone is kept when the file does not name clubs. */
 function likelyStarters(scored: readonly Scored[], perClub: number | null): Scored[] {
   if (perClub === null) return [...scored];
   const used = new Map<string, number>();
@@ -25,7 +25,7 @@ function likelyStarters(scored: readonly Scored[], perClub: number | null): Scor
 }
 
 function leaguePool(slot: CompiledSlot, league: readonly Player[], config: EngineConfig): Scored[] {
-  const scored = league.filter((p) => isNatural(p, slot)).flatMap((player) => {
+  const scored = league.filter((p) => !p.freeAgent && isNatural(p, slot)).flatMap((player) => {
     const fit = slotFit(player, slot, config);
     return fit.coverage >= config.baseline.minCoverage ? [{ player, fit: fit.mid }] : [];
   });

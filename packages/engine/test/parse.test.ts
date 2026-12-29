@@ -124,6 +124,14 @@ describe('parseExport', () => {
     expect(noId.players[0]?.uid).toBe('A|20|X');
     expect(noId.report.warnings.join(' ')).toContain('Unique ID');
   });
+  it('recognises free agents', () => {
+    const free = (club: string, wage: string) => parse(`Name,UID,Club,Wage\nA,1,${club},${wage}`).players[0];
+    for (const club of ['', '-', 'Free Agent', 'No Club', 'Unattached']) expect(free(club, '-')).toMatchObject({ freeAgent: true, club: null });
+    expect(free('Free Agent', '€2K p/w')?.freeAgent).toBe(true);
+    expect(free('', '€2K p/w')?.freeAgent).toBe(false);
+    expect(free('Freeport Town', '-')).toMatchObject({ freeAgent: false, club: 'Freeport Town' });
+    expect(parse('Name,UID\nA,1').players[0]?.freeAgent).toBe(false);
+  });
   it('explains empty and unrelated files', () => {
     expect(parse('').report.warnings.length).toBeGreaterThan(0);
     expect(parse('foo,bar\n1,2').players).toEqual([]);

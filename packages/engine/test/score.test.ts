@@ -94,6 +94,12 @@ describe('baseline', () => {
     expect(at('survive').pool).toHaveLength(20);
     expect(at('title').target).toBeGreaterThan(at('survive').target);
   });
+  it('leaves free agents out of the target', () => {
+    const free = Array.from({ length: 30 }, (_, i) => player(`f${i}`, ['ST'], all(20), { freeAgent: true }));
+    expect(slotBaseline(st(), [...league, ...free], [], 'title', config)).toEqual(slotBaseline(st(), league, [], 'title', config));
+    const everyone = { ...config, baseline: { ...config.baseline, poolPerClub: null } };
+    expect(slotBaseline(st(), [...league, ...free], [], 'title', everyone).pool).toHaveLength(40);
+  });
   it('can use everyone', () => {
     const everyone = { ...config, baseline: { ...config.baseline, poolPerClub: null } };
     expect(slotBaseline(st(), league, [], 'survive', everyone).pool).toHaveLength(40);
@@ -160,6 +166,14 @@ describe('candidates', () => {
     expect(costPenalty(priced('Not for Sale', '€0'), budget, c)).toEqual({ penalty: c.notForSalePenalty, flags: ['notForSale'] });
     expect(costPenalty(priced('', ''), budget, c)).toEqual({ penalty: c.unknownCostPenalty, flags: ['unknownCost'] });
     expect(costPenalty(priced('', ''), { transfer: null, weeklyWage: null }, c)).toEqual({ penalty: 0, flags: [] });
+  });
+  it('charges free agents no fee and only a known wage', () => {
+    const budget = { transfer: 1e6, weeklyWage: 1e4 };
+    const free = (value: string, wage: string) => costPenalty({ ...priced(value, wage), freeAgent: true }, budget, c);
+    expect(free('', '')).toEqual({ penalty: 0, flags: ['freeAgent'] });
+    expect(free('€90M', '-')).toEqual({ penalty: 0, flags: ['freeAgent'] });
+    expect(free('-', '€10K p/w')).toEqual({ penalty: c.wageWeight, flags: ['freeAgent'] });
+    expect(free('-', '€20K p/w').flags).toEqual(['overBudget', 'freeAgent']);
   });
   const squad = [player('mine', ['ST'], all(12)), player('sub', ['ST'], all(5))];
   const slot = st();

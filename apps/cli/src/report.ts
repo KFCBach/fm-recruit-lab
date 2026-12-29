@@ -26,8 +26,9 @@ const needRow = ({ slot, need }: SlotReport, rank: number): string[] =>
   [`${rank + 1}`, slot.id, ...[need.total, need.starterGap, need.backupGap, need.ageRisk, need.contractRisk].map(num)];
 
 const candidateRow = (c: Candidate): string[] => [
-  c.player.name, `${c.player.age ?? '?'}`, c.player.club ?? '-', num(c.fit.mid), `${num(c.fit.low)}-${num(c.fit.high)}`,
-  (c.deltaXI > 0 ? '+' : '') + num(c.deltaXI), num(c.score), money(c.player.transferValue), money(c.player.wage), c.flags.join(', '),
+  c.player.name, `${c.player.age ?? '?'}`, c.player.freeAgent ? 'Free agent' : c.player.club ?? '-', num(c.fit.mid), `${num(c.fit.low)}-${num(c.fit.high)}`,
+  (c.deltaXI > 0 ? '+' : '') + num(c.deltaXI), num(c.score), c.player.freeAgent ? 'no fee' : money(c.player.transferValue),
+  c.player.freeAgent && !c.player.wage.max ? 'to negotiate' : money(c.player.wage), c.flags.join(', '),
 ];
 
 const CANDIDATE_HEAD = ['Player', 'Age', 'Club', 'Fit', 'Range', 'XI change', 'Score', 'Value', 'Wage', 'Flags'];

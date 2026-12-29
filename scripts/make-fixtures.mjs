@@ -63,6 +63,7 @@ const makeSquad = (club, level) =>
 
 const short = (n) => n >= 1e6 ? `€${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `€${Math.round(n / 1e3)}K` : `€${n}`;
 const valueText = (p, exact) => {
+  if (p.club === '') return '-';
   if (!exact && rand() < 0.06) return 'Not for Sale';
   return exact ? short(p.value) : `${short(p.value * 0.75)} - ${short(p.value * 1.5)}`;
 };
@@ -80,7 +81,7 @@ const INGAME = { teamwork: 'Team Work', offTheBall: 'Off The Ball', commandOfAre
 const BASE_COLUMNS = {
   'Unique ID': (p) => p.uid, Player: (p) => p.name, Position: (p) => p.position, Age: (p) => p.age, Nation: (p) => p.nation,
   Club: (p) => p.club, Division: () => 'Meridian First Division', 'Transfer Value': (p, f) => valueText(p, f.exact),
-  Wage: (p) => `${short(p.wage)} p/w`, Expires: (p) => p.expires, Rating: (p) => p.rating,
+  Wage: (p) => (p.club === '' ? '-' : `${short(p.wage)} p/w`), Expires: (p) => (p.club === '' ? '-' : p.expires), Rating: (p) => p.rating,
 };
 const fullColumns = {
   ...BASE_COLUMNS,
@@ -104,7 +105,7 @@ const save = (name, text) => writeFileSync(new URL(`fixtures/${name}`, root), te
 
 const clubs = CLUBS.map((club, i) => [club, makeSquad(club, club === MY_CLUB ? 10.6 : 9.4 + (CLUBS.length - i) * 0.14)]);
 const mine = clubs.find(([c]) => c === MY_CLUB)[1];
-const targets = Object.keys(KINDS).flatMap((kind) => Array.from({ length: 4 }, () => makePlayer(kind, pick(['FC Solberg', 'Real Marenta', 'SV Altdorf', 'Free Agent']), 11.6)));
+const targets = Object.keys(KINDS).flatMap((kind) => Array.from({ length: 4 }, () => makePlayer(kind, pick(['FC Solberg', 'Real Marenta', 'SV Altdorf', '']), 11.6)));
 
 const squadRows = toRows(mine, fullColumns, { range: 0, hidden: 0, exact: true });
 save('squad.csv', csv(squadRows, ','));

@@ -25,7 +25,7 @@ using the player's best position.
 
 **Target (baseline).** The 40th, 60th or 80th percentile (survive, mid-table, title) of slot fit in the league file.
 - Pool: players natural at the slot's IP or OOP position, with at least half the weight scouted,
-  limited to each club's best 2 (`poolPerClub`). That approximates starters. `null` uses everyone.
+  not free agents, limited to each club's best 2 (`poolPerClub`). That approximates starters. `null` uses everyone.
 - With fewer than 12 players in the pool: average fit of your own natural players plus `fallbackMargin`.
 
 **Best XI.** Hungarian algorithm on a slots x players matrix of middle slot fits, maximising the sum.
@@ -49,10 +49,13 @@ Values are rounded down, then raised one at a time until the target is met again
 - `uncertainty = 0.15 * (high fit - low fit)`
 - `cost`, for transfer value and weekly wage each: `3 * min(1, price / budget) + 20 * max(0, price / budget - 1)`,
   using the middle of a price range. Not for Sale adds 5, an unknown price adds 2. The total is capped at 30.
+  Free agents have no fee, and a missing wage costs them nothing.
 - `scoutFurther` is set when the fit range is wider than 15 or under 75% of the weight is scouted.
 
 ## Limits
 - Amounts in different currencies are not converted. `analyse` warns when files mix them.
+- A player is a free agent if the club cell says so ("Free Agent", "No Club"...) or is blank with no wage shown.
+  How FM27 itself writes this is not confirmed yet. Without a Club column nobody is treated as one.
 - Age does not affect candidate scores, so filter by age when you want resale value.
 - FM shows prices as estimates, so treat the cost penalty as a guide.
 

@@ -40,6 +40,8 @@ export interface Player {
   name: string;
   age: number | null;
   club: string | null;
+  /** Without a club. False when the file has no Club column, since that says nothing. */
+  freeAgent: boolean;
   division: string | null;
   nationality: string | null;
   positions: Slot[];

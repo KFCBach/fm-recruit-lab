@@ -1,4 +1,4 @@
-import type { AttributeDef, AttributeValue, Player } from '../types';
+import type { AttributeDef, AttributeValue, Money, Player } from '../types';
 import { isHiddenAttribute, parseAttribute, UNKNOWN_ATTRIBUTE } from './attributes';
 import { detectDelimiter, parseCsv, type Delimiter } from './csv';
 import { detectDateOrder, parseDate, type DateOrder } from './dates';
@@ -51,6 +51,14 @@ const cellReader = (row: readonly string[], map: ColumnMap) => (field: FieldId):
   return column === undefined ? '' : (row[column] ?? '').trim();
 };
 
+const NO_CLUB = /^(free agents?|free transfer|no club|without (a )?club|unattached|none|n\/?a)$/i;
+
+/** A blank club counts only if no wage is shown: someone being paid has a club we failed to read. */
+function isFreeAgent(club: string | null, hasClubColumn: boolean, wage: Money): boolean {
+  if (club !== null) return NO_CLUB.test(club);
+  return hasClubColumn && (wage.max ?? 0) === 0;
+}
+
 const textOrNull = (raw: string): string | null => (raw === '' || raw === '-' ? null : raw);
 
 function numberOrNull(raw: string): number | null {
@@ -79,17 +87,21 @@ function readPlayer(
   const name = cell('name');
   if (name === '') return null;
   const age = numberOrNull(cell('age'));
+  const club = textOrNull(cell('club'));
+  const wage = parseMoney(cell('wage'));
+  const freeAgent = isFreeAgent(club, map.fields.club !== undefined, wage);
   return {
     uid: cell('uid') || `${name}|${age ?? ''}|${cell('club')}`,
     name,
     age,
-    club: textOrNull(cell('club')),
+    club: freeAgent ? null : club,
+    freeAgent,
     division: textOrNull(cell('division')),
     nationality: textOrNull(cell('nationality')),
     positions: parsePositions(cell('positions')),
     positionsRaw: cell('positions'),
     transferValue: parseMoney(cell('transferValue')),
-    wage: parseMoney(cell('wage')),
+    wage,
     contractExpiry: parseDate(cell('contractExpiry'), dateOrder),
     averageRating: numberOrNull(cell('averageRating')),
     attributes: readAttributes(row, map, defs, onBad),

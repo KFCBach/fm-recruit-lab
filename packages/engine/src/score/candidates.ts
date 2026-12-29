@@ -11,7 +11,7 @@ export interface Budget {
   weeklyWage: number | null;
 }
 
-export type CandidateFlag = 'scoutFurther' | 'overBudget' | 'notForSale' | 'unknownCost';
+export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'overBudget' | 'notForSale' | 'unknownCost';
 
 export interface Candidate {
   player: Player;
@@ -43,9 +43,12 @@ function budgetPenalty(amount: number, budget: number, weight: number, over: num
   return weight * Math.min(1, ratio) + over * Math.max(0, ratio - 1);
 }
 
-/** Midpoint transfer value and weekly wage against the budget. */
+/**
+ * Midpoint transfer value and weekly wage against the budget.
+ * Free agents cost no fee, and a missing wage is normal for them, so it is not penalised.
+ */
 export function costPenalty(player: Player, budget: Budget, config: EngineConfig['candidates']): Cost {
-  const value = moneyMid(player.transferValue);
+  const value = player.freeAgent ? 0 : moneyMid(player.transferValue);
   const wage = weeklyWage(player.wage);
   const flags: CandidateFlag[] = [];
   let penalty = 0;
@@ -56,7 +59,9 @@ export function costPenalty(player: Player, budget: Budget, config: EngineConfig
   };
   charge(value, budget.transfer, config.valueWeight);
   charge(wage, budget.weeklyWage, config.wageWeight);
-  if (player.transferValue.kind === 'notForSale') {
+  if (player.freeAgent) {
+    flags.push('freeAgent');
+  } else if (player.transferValue.kind === 'notForSale') {
     penalty += config.notForSalePenalty;
     flags.push('notForSale');
   } else if ((budget.transfer !== null && value === null) || (budget.weeklyWage !== null && wage === null)) {
