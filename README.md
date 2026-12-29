@@ -3,12 +3,19 @@
 Finds the players your Football Manager 27 team needs, for any tactic you define.
 Formations, roles, weights and scoring constants are all editable data.
 
-**Status:** engine, parser and command line work. The web app is next.
+Everything runs in your browser: your save data is never uploaded.
 
 ## Run it
 Needs Node 20+ and [pnpm](https://pnpm.io).
 ```
 pnpm install
+pnpm dev        # then open the address it prints, usually http://localhost:5173
+```
+Import your files, or press **Use sample** to try it with invented players. `pnpm build` writes a static site to
+`apps/web/dist`, which any static host can serve. Tactics, roles, settings and players are saved in IndexedDB.
+
+The same analysis from the command line:
+```
 pnpm cli --squad fixtures/squad.csv --league fixtures/league.csv --shortlist fixtures/shortlist.csv \
   --budget 5M --wages 20K --date 2027-01-10
 ```
@@ -34,6 +41,7 @@ Export your squad, a search covering your league, and optionally a shortlist.
 ## Layout
 - `packages/engine`: parsing and scoring, see its [README](packages/engine/README.md) for the formulas
 - `packages/data`: attributes, roles, formations and styles as JSON, with zod schemas
+- `apps/web`: React app. The engine runs in a Web Worker; `src/storage` implements the engine's `Storage` and `DataSource`
 - `apps/cli`: command line
 - `fixtures`: invented sample exports, rebuilt with `pnpm fixtures`
 

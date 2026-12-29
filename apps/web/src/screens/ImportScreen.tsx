@@ -1,0 +1,109 @@
+import type { Dataset, DatasetKind, DataSource, Player } from '@fmrl/engine';
+import { useState, type DragEvent, type ReactNode } from 'react';
+import { useApp } from '../state';
+import { fileSource, sampleSource } from '../storage/sources';
+import { Button, Notes, PageTitle } from '../ui/controls';
+import { clubText, feeText, wageText } from '../ui/format';
+
+const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
+  { id: 'squad', title: 'My squad', help: 'Needed. Your first-team list.' },
+  { id: 'league', title: 'League', help: 'Sets the level you are compared with, and adds candidates.' },
+  { id: 'shortlist', title: 'Shortlist', help: 'Players you are considering, free agents included.' },
+];
+const PREVIEW_ROWS = 50;
+
+function missingNotes({ report }: Dataset): string[] {
+  const list = (names: string[]): string => names.join(', ');
+  return [
+    ...(report.missingAttributes.length > 0 ? [`Attributes not in this file, counted as unscouted: ${list(report.missingAttributes)}.`] : []),
+    ...(report.missingFields.length > 0 ? [`Columns not in this file: ${list(report.missingFields)}.`] : []),
+    ...report.warnings,
+  ];
+}
+
+const scouted = (p: Player): string => {
+  const all = Object.values(p.attributes);
+  return `${all.filter((a) => a.known).length}/${all.length}`;
+};
+
+function Preview({ dataset }: { dataset: Dataset }): ReactNode {
+  return (
+    <details className="mt-3">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-accent">Preview players</summary>
+      <div className="max-h-96 overflow-auto rounded-md border border-line">
+        <table className="data-table">
+          <thead className="sticky top-0 bg-sunken"><tr>{['Player', 'Position', 'Age', 'Club', 'Value', 'Wage', 'Scouted'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>
+            {dataset.players.slice(0, PREVIEW_ROWS).map((p) => (
+              <tr key={p.uid}>
+                <td>{p.name}</td><td>{p.positionsRaw || '?'}</td><td>{p.age ?? '?'}</td><td>{clubText(p)}</td>
+                <td>{feeText(p)}</td><td>{wageText(p)}</td><td>{scouted(p)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {dataset.players.length > PREVIEW_ROWS && <p className="mt-1 text-xs text-muted">First {PREVIEW_ROWS} of {dataset.players.length} players.</p>}
+    </details>
+  );
+}
+
+function DropZone({ id, title, help }: (typeof KINDS)[number]): ReactNode {
+  const { datasets, importData, removeData } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
+  const dataset = datasets[id];
+  const load = async (source: DataSource): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await importData(id, source);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'This file could not be read.');
+    }
+    setBusy(false);
+  };
+  const drop = (e: DragEvent): void => {
+    e.preventDefault();
+    setOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) void load(fileSource(file));
+  };
+  return (
+    <section className="panel" aria-label={title}>
+      <div className="flex items-start justify-between gap-3">
+        <div><h2 className="text-xl">{title}</h2><p className="text-sm text-muted">{help}</p></div>
+        {dataset && <Button onClick={() => removeData(id)} aria-label={`Remove ${title}`}>Remove</Button>}
+      </div>
+      <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
+        className={`mt-3 flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-3 text-center text-sm focus-within:border-accent ${over ? 'border-accent bg-sunken' : 'border-line'}`}>
+        <input type="file" accept=".csv,.html,.htm,.txt" className="sr-only" disabled={busy}
+          onChange={(e) => { const file = e.target.files?.[0]; if (file) void load(fileSource(file)); e.target.value = ''; }} />
+        {busy ? 'Reading…' : <span><span className="font-medium text-accent">{dataset ? 'Replace the file' : 'Choose a CSV or HTML file'}</span> or drop it here</span>}
+      </label>
+      {error && <p role="alert" className="mt-2 text-sm text-bad">{error}</p>}
+      {dataset && (
+        <div className="mt-3">
+          <p className="mb-2 text-sm"><strong>{dataset.players.length} players</strong> from {dataset.fileName}</p>
+          <Notes items={missingNotes(dataset)} />
+          <Preview dataset={dataset} />
+        </div>
+      )}
+      {!dataset && <Button className="mt-3" disabled={busy} onClick={() => void load(sampleSource(id))}>Use sample</Button>}
+    </section>
+  );
+}
+
+export function ImportScreen(): ReactNode {
+  const { datasets } = useApp();
+  return (
+    <>
+      <PageTitle title="Import players">
+        Export lists from Football Manager 27 with FM27 Exporter (F8) or FM View Exporter (F9), then add them here. Files stay in this browser.
+      </PageTitle>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">{KINDS.map((k) => <DropZone key={k.id} {...k} />)}</div>
+      {datasets.squad && <p className="mt-6"><a href="#tactic" className="font-medium text-accent underline">Next: choose your tactic</a></p>}
+    </>
+  );
+}

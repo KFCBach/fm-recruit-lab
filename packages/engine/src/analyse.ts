@@ -1,7 +1,7 @@
 import type { Ambition, EngineConfig } from './config';
 import { planSquad, type SlotDepth } from './optimise/bestXI';
 import { slotBaseline } from './score/baseline';
-import { rankCandidates, type Budget, type SlotCandidates } from './score/candidates';
+import { rankCandidates, type Budget, type CandidateFilter, type SlotCandidates } from './score/candidates';
 import { slotNeed, type SlotNeed } from './score/need';
 import { idealProfile, type IdealProfile } from './score/profile';
 import { compileTactic, type CompiledSlot } from './score/slotFit';
@@ -20,6 +20,7 @@ export interface AnalysisInput {
   /** In-game date (yyyy-mm-dd). Not in FM exports, so the user supplies it. */
   gameDate: string | null;
   config: EngineConfig;
+  filter?: CandidateFilter;
 }
 
 export interface SlotReport {
@@ -78,7 +79,7 @@ export function analyse(input: AnalysisInput): Analysis {
   const compiled = compileTactic(input.tactic, input.roles, input.styles);
   const plan = planSquad(compiled, squad, config);
   const pool = mergePlayers(input.shortlist, league);
-  const candidates = rankCandidates(pool, compiled, plan, squad, input.budget, config);
+  const candidates = rankCandidates(pool, compiled, plan, squad, input.budget, config, input.filter);
   const slots = compiled.map((slot, i): SlotReport => {
     const baseline = slotBaseline(slot, league, squad, input.ambition, config);
     const depth = plan.slots[i]!;

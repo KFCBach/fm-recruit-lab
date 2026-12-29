@@ -1,4 +1,5 @@
 import type { EngineConfig, Ambition } from './config';
+import type { ParseReport } from './parse/parseExport';
 import type { Budget } from './score/candidates';
 import type { Player, Role, Tactic } from './types';
 
@@ -14,6 +15,7 @@ export interface Dataset {
   fileName: string;
   importedAt: string;
   players: Player[];
+  report: ParseReport;
 }
 
 export interface Settings {
@@ -21,6 +23,7 @@ export interface Settings {
   budget: Budget;
   currency: string;
   gameDate: string | null;
+  activeTacticId: string | null;
   config: EngineConfig;
 }
 

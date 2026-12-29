@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "cli": "tsx apps/cli/src/main.ts",
-    "fixtures": "node scripts/make-fixtures.mjs"
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "dev": "pnpm --filter @fmrl/web dev",
+    "build": "pnpm --filter @fmrl/web build"
   },
   "devDependencies": {
     "@fmrl/data": "workspace:*",

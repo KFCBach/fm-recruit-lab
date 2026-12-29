@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ageRisk, compileTactic, contractRisk, costPenalty, coverage, DEFAULT_CONFIG as C, idealProfile, mergePlayers, parseMoney,
+  ageRisk, compileTactic, contractRisk, NO_FILTER, passesFilter, costPenalty, coverage, DEFAULT_CONFIG as C, idealProfile, mergePlayers, parseMoney,
   planSquad, positionPenalty, profileText, rankCandidates, roleFit, slotBaseline, slotFit, slotNeed, toShares, validateTactic,
   type StylePreset, type Tactic,
 } from '../src';
@@ -184,6 +184,23 @@ describe('candidates', () => {
     const r = rank(player('star', ['ST'], all(15)), player('cover', ['ST'], all(8)), player('poor', ['ST'], all(2)), player('mine', ['ST'], all(20)), player('cb', ['DC'], all(20)));
     expect(r.starters.map((x) => x.player.uid)).toEqual(['star']);
     expect(r.depth.map((x) => x.player.uid)).toEqual(['cover']);
+  });
+  it('filters before taking the top N', () => {
+    const list = [player('old', ['ST'], all(18), { age: 34 }), player('young', ['ST'], all(15), { age: 20 }),
+      player('vague', ['ST'], { a: range(10, 20), b: range(10, 20), c: range(10, 20) }, { age: 20 })];
+    const one = { ...C, candidates: { ...c, topN: 1 } };
+    const filter = { ...NO_FILTER, maxAge: 23, maxFitRange: 10 };
+    const r = rankCandidates(list, [slot], plan, squad, { transfer: null, weeklyWage: null }, one, filter)[0]!;
+    expect(r.starters.map((x) => x.player.uid)).toEqual(['young']);
+  });
+  it('filters on price and free agents, keeping unknown prices', () => {
+    const limits = { ...NO_FILTER, maxFee: 1e6, maxWeeklyWage: 5e3 };
+    expect(passesFilter(priced('€2M', '€1K p/w'), limits)).toBe(false);
+    expect(passesFilter(priced('€1M', '€6K p/w'), limits)).toBe(false);
+    expect(passesFilter(priced('€1M', '€5K p/w'), limits)).toBe(true);
+    expect(passesFilter(priced('', ''), limits)).toBe(true);
+    expect(passesFilter({ ...priced('€9M', ''), freeAgent: true }, limits)).toBe(true);
+    expect(passesFilter(priced('', ''), { ...NO_FILTER, freeAgentsOnly: true })).toBe(false);
   });
   it('prefers the certain player and flags the vague one', () => {
     const vague = { a: range(11, 19), b: range(11, 19), c: range(11, 19) };

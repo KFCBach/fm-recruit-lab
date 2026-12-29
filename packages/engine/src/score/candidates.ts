@@ -11,6 +11,20 @@ export interface Budget {
   weeklyWage: number | null;
 }
 
+/** Applied before the top N is taken. null = no limit. Unknown ages and prices are kept. */
+export interface CandidateFilter {
+  maxAge: number | null;
+  maxFee: number | null;
+  maxWeeklyWage: number | null;
+  /** Largest allowed gap between optimistic and pessimistic fit. */
+  maxFitRange: number | null;
+  freeAgentsOnly: boolean;
+}
+
+export const NO_FILTER: CandidateFilter = {
+  maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false,
+};
+
 export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'overBudget' | 'notForSale' | 'unknownCost';
 
 export interface Candidate {
@@ -93,19 +107,30 @@ const playable = (player: Player, slot: CompiledSlot, config: EngineConfig['posi
   Math.max(positionPenalty(player, slot.ipSlot, config), positionPenalty(player, slot.oopSlot, config))
     <= Math.max(config.natural, config.related);
 
+const within = (value: number | null, limit: number | null): boolean =>
+  value === null || limit === null || value <= limit;
+
+export function passesFilter(player: Player, filter: CandidateFilter): boolean {
+  return (!filter.freeAgentsOnly || player.freeAgent)
+    && within(player.age, filter.maxAge)
+    && within(player.freeAgent ? 0 : moneyMid(player.transferValue), filter.maxFee)
+    && within(weeklyWage(player.wage), filter.maxWeeklyWage);
+}
+
 const top = (list: Candidate[], n: number): Candidate[] => list.sort((a, b) => b.score - a.score).slice(0, n);
 
 /** Top N per slot among candidates who can play there. Squad members are ignored. */
 export function rankCandidates(
   candidates: readonly Player[], slots: readonly CompiledSlot[], plan: SquadPlan,
-  squad: readonly Player[], budget: Budget, config: EngineConfig,
+  squad: readonly Player[], budget: Budget, config: EngineConfig, filter: CandidateFilter = NO_FILTER,
 ): SlotCandidates[] {
   const own = new Set(squad.map((p) => p.uid));
-  const pool = candidates.filter((p) => !own.has(p.uid))
+  const pool = candidates.filter((p) => !own.has(p.uid) && passesFilter(p, filter))
     .map((player) => ({ player, cost: costPenalty(player, budget, config.candidates) }));
   return slots.map((slot, index) => {
     const rated = pool.filter(({ player }) => playable(player, slot, config.position))
-      .map(({ player, cost }) => rateCandidate(player, slot, index, plan, cost, config));
+      .map(({ player, cost }) => rateCandidate(player, slot, index, plan, cost, config))
+      .filter((r) => within(r.fit.high - r.fit.low, filter.maxFitRange));
     return {
       slotId: slot.id,
       starters: top(rated.filter((r) => r.deltaXI > 0), config.candidates.topN),

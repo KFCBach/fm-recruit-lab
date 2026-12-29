@@ -1,0 +1,26 @@
+import { ATTRIBUTES } from '@fmrl/data';
+import type { AttributeValue, CandidateFlag, Money, Player } from '@fmrl/engine';
+
+const NAMES = new Map(ATTRIBUTES.map((a) => [a.id, a.name]));
+export const attributeName = (id: string): string => NAMES.get(id) ?? id;
+
+export const fit = (n: number): string => n.toFixed(1);
+export const signed = (n: number): string => (n > 0 ? '+' : '') + n.toFixed(1);
+
+export const attributeText = (v: AttributeValue | undefined): string =>
+  !v?.known ? '?' : v.low === v.high ? String(v.low) : `${v.low}-${v.high}`;
+
+export const moneyText = (m: Money): string => m.raw || 'Unknown';
+export const feeText = (p: Player): string => (p.freeAgent ? 'No fee' : moneyText(p.transferValue));
+export const wageText = (p: Player): string => (p.freeAgent && !p.wage.max ? 'To negotiate' : moneyText(p.wage));
+export const clubText = (p: Player): string => (p.freeAgent ? 'Free agent' : p.club ?? 'Club unknown');
+
+/** The free-agent flag is left out because the club line already says it. */
+export const FLAG_TEXT: Record<Exclude<CandidateFlag, 'freeAgent'>, string> = {
+  scoutFurther: 'Scout further', overBudget: 'Over budget', notForSale: 'Not for sale', unknownCost: 'Price unknown',
+};
+
+export type Level = 'good' | 'warn' | 'bad';
+export const gapLevel = (value: number, target: number): Level =>
+  (value >= target ? 'good' : value >= target - 5 ? 'warn' : 'bad');
+export const LEVEL_TEXT: Record<Level, string> = { good: 'text-good', warn: 'text-warn', bad: 'text-bad' };
