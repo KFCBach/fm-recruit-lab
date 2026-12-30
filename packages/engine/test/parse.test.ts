@@ -113,6 +113,12 @@ describe('parseExport', () => {
   });
   it('does not read "Pas %" as Passing', () =>
     expect(parse('Name,UID,Pas %\nA,1,12').report.missingAttributes).toContain('Passing'));
+  it('reads contract dates when the loan Expires column comes first, and warns when none are readable', () => {
+    const { players, report } = parse('Player,Unique ID,Expires,Expires\nA,1,N/A,30/6/2027\nB,2,31/5/2027,30/6/2028');
+    expect(players.map((p) => p.contractExpiry)).toEqual(['2027-06-30', '2028-06-30']);
+    expect(report.warnings.join()).not.toContain('no readable dates');
+    expect(parse('Player,Unique ID,Expires\nA,1,\nB,2,N/A').report.warnings.join()).toContain('no readable dates (for example "N/A")');
+  });
   it('uses the first of the two Expires and Nation columns', () =>
     expect(parse('Player,Unique ID,Nation,Expires,Nation,Expires\nA,1,GER,30/6/2027,Germany,30/6/2026').players[0])
       .toMatchObject({ contractExpiry: '2027-06-30', nationality: 'GER' }));

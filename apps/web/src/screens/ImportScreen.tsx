@@ -3,7 +3,7 @@ import { useState, type DragEvent, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { fileSource, sampleSource } from '../storage/sources';
 import { Button, Notes, PageTitle } from '../ui/controls';
-import { clubText, feeText, wageText } from '../ui/format';
+import { clubText, dateText, feeText, wageText } from '../ui/format';
 
 const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
   { id: 'squad', title: 'My squad', help: 'Needed. Your first-team list.' },
@@ -34,12 +34,12 @@ function Preview({ dataset }: { dataset: Dataset }): ReactNode {
       <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-accent">Preview players</summary>
       <div className="max-h-96 overflow-auto rounded-md border border-line">
         <table className="data-table">
-          <thead className="sticky top-0 bg-sunken"><tr>{['Player', 'Position', 'Age', 'Club', 'Value', 'Wage', 'Scouted'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <thead className="sticky top-0 bg-sunken"><tr>{['Player', 'Position', 'Age', 'Club', 'Value', 'Wage', 'Contract ends', 'Scouted'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
           <tbody>
             {dataset.players.slice(0, PREVIEW_ROWS).map((p) => (
               <tr key={p.uid}>
                 <td>{p.name}</td><td>{p.positionsRaw || '?'}</td><td>{p.age ?? '?'}</td><td>{clubText(p)}</td>
-                <td>{feeText(p)}</td><td>{wageText(p)}</td><td>{scouted(p)}</td>
+                <td>{feeText(p)}</td><td>{wageText(p)}</td><td>{p.contractExpiry ? dateText(p.contractExpiry) : '?'}</td><td>{scouted(p)}</td>
               </tr>
             ))}
           </tbody>

@@ -2,7 +2,7 @@ import type { AttributeDef, AttributeValue, Money, Player, StatDef } from '../ty
 import { isHiddenAttribute, parseAttribute, UNKNOWN_ATTRIBUTE } from './attributes';
 import { detectDelimiter, parseCsv, type Delimiter } from './csv';
 import { detectDateOrder, parseDate, type DateOrder } from './dates';
-import { FIELD_ALIASES, FIELD_LABELS, mapColumns, type ColumnMap, type FieldId } from './headers';
+import { FIELD_ALIASES, FIELD_LABELS, mapColumns, normaliseHeader, type ColumnMap, type FieldId } from './headers';
 import { looksLikeHtml, parseHtmlTable } from './html';
 import { parseMoney, parseNumber } from './money';
 import { parsePositions } from './positions';
@@ -47,6 +47,17 @@ function looksLikeAttributeColumn(rows: readonly string[][], column: number): bo
   const filled = rows.map((r) => r[column] ?? '').filter((v) => !isHiddenAttribute(v));
   const valid = filled.filter((v) => parseAttribute(v) !== null).length;
   return valid * 2 >= filled.length;
+}
+
+/** FM27 heads both the contract and the loan expiry "Expires". Only players on loan have the second, so most dates wins. */
+function fullestDateColumn(headers: readonly string[], rows: readonly string[][], first: number): number {
+  const dates = (column: number): number => {
+    const cells = rows.map((r) => r[column] ?? '');
+    const order = detectDateOrder(cells);
+    return cells.filter((v) => parseDate(v, order) !== null).length;
+  };
+  const same = headers.flatMap((h, i) => (normaliseHeader(h) === normaliseHeader(headers[first]!) ? [i] : []));
+  return same.reduce((best, c) => (dates(c) > dates(best) ? c : best), first);
 }
 
 const cellReader = (row: readonly string[], map: ColumnMap) => (field: FieldId): string => {
@@ -129,6 +140,7 @@ function uniqueByUid(players: readonly Player[]): Player[] {
 
 function describeProblems(
   map: ColumnMap, parsed: readonly Player[], unique: number, dataRows: number, bad: readonly string[],
+  expiryCells: readonly string[],
 ): string[] {
   const out: string[] = [];
   if (dataRows === 0) out.push('No player rows were found in this file.');
@@ -141,6 +153,11 @@ function describeProblems(
     out.push(`${bad.length} attribute cell(s) could not be read and count as unscouted (for example "${bad[0]}"). `
       + 'Opening the file in Excel can turn ranges into dates.');
   }
+  if (map.fields.contractExpiry !== undefined && parsed.length > 0 && parsed.every((p) => p.contractExpiry === null)) {
+    const example = expiryCells.find((v) => v.trim() !== '');
+    out.push(`The "Expires" column has no readable dates${example ? ` (for example "${example.trim()}")` : ''}. `
+      + 'In FM27, add Contract > General > Contract Expiry Date.');
+  }
   const noPosition = parsed.filter((p) => p.positions.length === 0).length;
   if (noPosition > 0) out.push(`${noPosition} player(s) have no readable position.`);
   return out;
@@ -151,9 +168,10 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
   const { format, delimiter, rows } = readTable(input);
   const [headers = [], ...body] = rows;
   const map = mapColumns(headers, options.attributes, (c) => looksLikeAttributeColumn(body, c), options.stats);
-  const expiry = map.fields.contractExpiry;
-  const dateOrder = options.dateOrder
-    ?? detectDateOrder(expiry === undefined ? [] : body.map((r) => r[expiry] ?? ''));
+  let expiry = map.fields.contractExpiry;
+  if (expiry !== undefined) map.fields.contractExpiry = expiry = fullestDateColumn(headers, body, expiry);
+  const expiryCells = expiry === undefined ? [] : body.map((r) => r[expiry] ?? '');
+  const dateOrder = options.dateOrder ?? detectDateOrder(expiryCells);
   const bad: string[] = [];
   const parsed = body.flatMap((r) =>
     readPlayer(r, map, options.attributes, dateOrder, (c) => bad.push(c)) ?? []);
@@ -167,7 +185,7 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
         .filter((f) => map.fields[f] === undefined).map((f) => FIELD_LABELS[f]),
       missingStats: (options.stats ?? []).filter((d) => map.stats[d.id] === undefined).map((d) => d.headers[0]!),
       unusedHeaders: map.unusedHeaders,
-      warnings: describeProblems(map, parsed, players.length, body.length, bad),
+      warnings: describeProblems(map, parsed, players.length, body.length, bad, expiryCells),
     },
   };
 }
