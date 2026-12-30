@@ -34,6 +34,14 @@ export interface EngineConfig {
     contractPoints: number;
   };
   profile: { size: number };
+  moneyball: {
+    /** Below this many minutes a player is not rated. */
+    minMinutes: number;
+    /** Minutes at which a stat counts half its own value and half the position's median. */
+    priorMinutes: number;
+    /** Percentile points of doubt either way, before any minutes are played. */
+    maxDoubt: number;
+  };
   candidates: {
     /** Penalty per point of (optimistic - pessimistic) fit. */
     uncertaintyWeight: number;
@@ -77,6 +85,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
     contractMonths: 12, contractPoints: 4,
   },
   profile: { size: 6 },
+  moneyball: { minMinutes: 90, priorMinutes: 270, maxDoubt: 40 },
   candidates: {
     uncertaintyWeight: 0.15, valueWeight: 3, wageWeight: 3, overBudgetWeight: 20,
     maxCostPenalty: 30, notForSalePenalty: 5, unknownCostPenalty: 2, depthWeight: 0.3,

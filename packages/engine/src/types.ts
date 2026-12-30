@@ -16,6 +16,13 @@ export interface AttributeDef {
   group: string;
 }
 
+/** A match stat and the export headers it may appear under. */
+export interface StatDef {
+  id: string;
+  name: string;
+  headers: string[];
+}
+
 /** `known: false` means unscouted: the true value may be anything from low to high. */
 export interface AttributeValue {
   low: number;
@@ -52,6 +59,8 @@ export interface Player {
   contractExpiry: string | null;
   averageRating: number | null;
   attributes: Record<AttributeId, AttributeValue>;
+  /** Match stats by stat id. Missing on players saved by versions before Moneyball mode. */
+  stats?: Record<string, number>;
 }
 
 export interface Role {

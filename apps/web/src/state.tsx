@@ -23,6 +23,7 @@ export interface AppState {
   filter: CandidateFilter;
   analysis: Analysis | null;
   analysing: boolean;
+  analysisError: string | null;
   notice: string | null;
   importData(kind: DatasetKind, source: DataSource): Promise<void>;
   removeData(kind: DatasetKind): void;
@@ -78,17 +79,18 @@ const upsert = <T extends { id: string }>(list: readonly T[], item: T): T[] =>
 
 function useAnalysis(
   datasets: Datasets, tactic: Tactic, roles: Role[], settings: Settings, filter: CandidateFilter,
-  valid: boolean, onError: (text: string) => void,
-): { analysis: Analysis | null; analysing: boolean } {
+  valid: boolean,
+): Pick<AppState, 'analysis' | 'analysing' | 'analysisError'> {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [analysing, setAnalysing] = useState(false);
+  const [analysisError, setError] = useState<string | null>(null);
   const latest = useRef(0);
   const { squad, league, shortlist } = datasets;
   useEffect(() => engine.setPlayers('squad', squad?.players ?? []), [squad]);
   useEffect(() => engine.setPlayers('league', league?.players ?? []), [league]);
   useEffect(() => engine.setPlayers('shortlist', shortlist?.players ?? []), [shortlist]);
 
-  const { ambition, budget, gameDate, config } = settings;
+  const { mode, ambition, budget, gameDate, config } = settings;
   useEffect(() => {
     const run = ++latest.current;
     if (!squad || !valid) {
@@ -98,14 +100,14 @@ function useAnalysis(
     }
     setAnalysing(true);
     const timer = setTimeout(() => {
-      engine.analyse({ tactic, roles, styles: STYLES, ambition, budget, gameDate, config, filter }).then(
-        (result) => { if (run === latest.current) { setAnalysis(result); setAnalysing(false); } },
-        (error: Error) => { if (run === latest.current) { setAnalysing(false); onError(error.message); } },
+      engine.analyse({ mode, tactic, roles, styles: STYLES, ambition, budget, gameDate, config, filter }).then(
+        (result) => { if (run === latest.current) { setError(null); setAnalysis(result); setAnalysing(false); } },
+        (error: Error) => { if (run === latest.current) { setAnalysis(null); setAnalysing(false); setError(error.message); } },
       );
     }, 120);
     return () => clearTimeout(timer);
-  }, [squad, league, shortlist, tactic, roles, ambition, budget, gameDate, config, filter, valid, onError]);
-  return { analysis, analysing };
+  }, [squad, league, shortlist, tactic, roles, mode, ambition, budget, gameDate, config, filter, valid]);
+  return { analysis, analysing, analysisError };
 }
 
 function Ready({ initial, children }: { initial: Loaded; children: ReactNode }): ReactNode {
@@ -124,7 +126,7 @@ function Ready({ initial, children }: { initial: Loaded; children: ReactNode }):
   const roles = useMemo(() => mergeRoles(ROLES, customRoles), [customRoles]);
   const tactic = tactics.find((t) => t.id === settings.activeTacticId) ?? tactics[0]!;
   const tacticProblems = useMemo(() => validateTactic(tactic, roles), [tactic, roles]);
-  const { analysis, analysing } = useAnalysis(datasets, tactic, roles, settings, filter, tacticProblems.length === 0, setNotice);
+  const { analysis, analysing, analysisError } = useAnalysis(datasets, tactic, roles, settings, filter, tacticProblems.length === 0);
 
   const updateSettings = (change: Partial<Settings>): void => {
     const next = { ...settings, ...change };
@@ -133,7 +135,7 @@ function Ready({ initial, children }: { initial: Loaded; children: ReactNode }):
   };
 
   const value: AppState = {
-    datasets, tactics, tactic, tacticProblems, roles, customRoles, settings, filter, analysis, analysing, notice,
+    datasets, tactics, tactic, tacticProblems, roles, customRoles, settings, filter, analysis, analysing, analysisError, notice,
     importData: async (kind, source) => {
       const { fileName, text } = await source.load();
       const { players, report } = await engine.parse(text);

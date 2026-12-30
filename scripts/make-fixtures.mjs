@@ -5,13 +5,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const { attributes } = JSON.parse(readFileSync(new URL('packages/data/json/attributes.json', root), 'utf8'));
 
-let state = 20270110;
-const rand = () => {
+const makeRand = (state) => () => {
   state = (state + 0x6d2b79f5) | 0;
   let t = Math.imul(state ^ (state >>> 15), 1 | state);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+const rand = makeRand(20270110);
 const int = (a, b) => a + Math.floor(rand() * (b - a + 1));
 const pick = (list) => list[int(0, list.length - 1)];
 const noise = () => rand() + rand() + rand() - 1.5;
@@ -58,6 +58,29 @@ function makePlayer(kind, club, level) {
   };
 }
 
+// Its own random stream per player, so stats do not disturb the rest of the data.
+const PER_90 = {
+  'NP-xG/90': [0.3, 'finishing,offTheBall,composure', 2.2], 'Goals per 90 minutes': [0.3, 'finishing,composure', 2.2], 'ShT/90': [0.9, 'finishing,offTheBall', 1.8], 'Conv %': [14, 'finishing,composure', 1],
+  'xA/90': [0.15, 'vision,passing,crossing', 1.8], 'Ch C/90': [1.2, 'vision,passing,technique', 1.6], 'OP-KP/90': [1.1, 'vision,passing,crossing', 1.5], 'Pr passes/90': [4, 'passing,vision,technique', 1.2], 'Pas %': [80, 'passing,composure,technique', 0.15],
+  'Drb/90': [1.5, 'dribbling,pace,agility', 2], 'OP-Crs C/90': [0.7, 'crossing,pace', 1.8], 'Poss Won/90': [6, 'tackling,anticipation,workRate', 0.9], 'Int/90': [2, 'anticipation,positioning,marking', 1.2], 'Tck R': [70, 'tackling,decisions', 0.3],
+  'Tck/90': [1.8, 'tackling,aggression,workRate', 1.2], 'Pres C/90': [3, 'workRate,stamina,aggression', 1], 'Hdr %': [52, 'heading,jumpingReach,strength', 0.8], 'Hdrs W/90': [2.5, 'heading,jumpingReach,strength', 1.6], 'Clr/90': [1.5, 'marking,heading,positioning', 1.5], 'Blk/90': [0.7, 'bravery,positioning,marking', 1.2],
+};
+const KEEPER = { 'xGP/90': [0, 'reflexes,handling,positioning', 0], 'Sv %': [68, 'reflexes,handling', 0.25], 'Cln/90': [0.28, 'reflexes,commandOfArea', 0.8] };
+function makeStats({ uid, club, position, attrs }) {
+  const next = makeRand(uid);
+  const minutes = club === '' || next() < 0.08 ? 0 : Math.round(60 + next() * 2900);
+  const stat = (header, [base, from, power]) => {
+    if (minutes === 0 || (header in KEEPER && position !== 'GK')) return '-';
+    const skill = from.split(',').reduce((sum, id) => sum + attrs[id], 0) / from.split(',').length;
+    const luck = (next() + next() - 1) * 0.35 * Math.sqrt(900 / (minutes + 200));
+    if (header === 'xGP/90') return ((skill - 11) * 0.04 + luck * 0.5).toFixed(2);
+    const value = base * (skill / 11) ** power * (1 + luck * Math.min(1, power));
+    return header.endsWith('%') || header === 'Tck R' ? `${Math.min(99, Math.round(value))}%` : value.toFixed(2);
+  };
+  return Object.fromEntries([['Minutes', minutes ? minutes.toLocaleString('en-US') : '-'], ...Object.entries({ ...PER_90, ...KEEPER }).map(([h, rule]) => [h, stat(h, rule)])]);
+}
+const statColumns = Object.fromEntries(['Minutes', ...Object.keys(PER_90), ...Object.keys(KEEPER)].map((h) => [h, (p) => (p.stats ??= makeStats(p))[h]]));
+
 const makeSquad = (club, level) =>
   Object.entries(KINDS).flatMap(([kind, [, , count]]) => Array.from({ length: count }, () => makePlayer(kind, club, level)));
 
@@ -86,13 +109,14 @@ const BASE_COLUMNS = {
 const fullColumns = {
   ...BASE_COLUMNS,
   ...Object.fromEntries(attributes.map((a) => [INGAME[a.id] ?? a.name, (p, f) => attributeText(p.attrs[a.id], f)])),
+  ...statColumns,
 };
 // A user-made view: short names, other order, a few missing attributes, stat columns that must be ignored.
 const SKIPPED = new Set(['eccentricity', 'punching', 'longThrows', 'corners']);
 const shortColumns = {
   Name: BASE_COLUMNS.Player, Pos: null, ...Object.fromEntries(attributes.filter((a) => !SKIPPED.has(a.id))
     .map((a) => [a.id === 'positioning' ? 'Positioning' : a.short, (p, f) => attributeText(p.attrs[a.id], f)])),
-  'Pas %': () => `${int(70, 92)}%`, Age: BASE_COLUMNS.Age, Club: BASE_COLUMNS.Club, UID: BASE_COLUMNS['Unique ID'],
+  ...statColumns, Morale: () => 'Good', Age: BASE_COLUMNS.Age, Club: BASE_COLUMNS.Club, UID: BASE_COLUMNS['Unique ID'],
   'Transfer Value': BASE_COLUMNS['Transfer Value'], Wage: BASE_COLUMNS.Wage,
 };
 shortColumns.Pos = BASE_COLUMNS.Position;

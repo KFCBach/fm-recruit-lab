@@ -36,6 +36,11 @@ The first launch with BepInEx takes a few minutes.
 and all 47 attributes. In FM27 Exporter, **Ctrl+F8** adds every attribute column to the current custom view, if it already
 has at least one. FM27 Exporter saves only the current page of a paginated list.
 
+**For Moneyball mode** (Settings > Rate players on), which ignores attributes and uses match stats only, add `Minutes` and
+as many of these as you can: `NP-xG/90`, `Goals per 90 minutes`, `ShT/90`, `Conv %`, `xA/90`, `Ch C/90`, `OP-KP/90`,
+`Pr passes/90`, `Pas %`, `Drb/90`, `OP-Crs C/90`, `Poss Won/90`, `Int/90`, `Tck R`, `Pres C/90`, `Hdr %`, `Hdrs W/90`,
+`Clr/90`, `Blk/90`, `xGP/90`, `Sv %`, `Cln/90`. On the command line, add `--moneyball`.
+
 Export your squad, a search covering your league, and optionally a shortlist.
 
 ## Layout

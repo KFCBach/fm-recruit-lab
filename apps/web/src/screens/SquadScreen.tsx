@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from '@fmrl/data';
+import { ATTRIBUTES, STATS } from '@fmrl/data';
 import { profileText, type Phase, type SlotReport } from '@fmrl/engine';
 import { useState, type ReactNode } from 'react';
 import { useApp } from '../state';
@@ -36,9 +36,9 @@ function NeedRow({ report, label, rank }: { report: SlotReport; label: string; r
             <li key={l.attribute} className="flex justify-between border-b border-line py-1"><span>{attributeName(l.attribute)}</span><strong>{l.min}+</strong></li>
           ))}
         </ul>
-        {!profile.reachable && <p className="mb-2 text-sm text-warn">Even 20 in all of these would miss the target. Try a lower ambition or other roles.</p>}
+        {!profile.reachable && <p className="mb-2 text-sm text-warn">Even the best values here would miss the target. Try a lower ambition.</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <CopyButton label="Copy filters" text={profileText(profile, slot.ipSlot, ATTRIBUTES)} />
+          <CopyButton label="Copy filters" text={profileText(profile, slot.ipSlot, [...ATTRIBUTES, ...STATS])} />
           <a href={`#recruit/${slot.id}`} className="py-3 text-sm font-medium text-accent underline">See candidates</a>
         </div>
       </details>
@@ -67,7 +67,7 @@ function DepthChart({ slots, labels }: { slots: SlotReport[]; labels: Record<str
 }
 
 export function SquadScreen(): ReactNode {
-  const { analysis, tactic } = useApp();
+  const { analysis, tactic, settings } = useApp();
   const [phase, setPhase] = useState<Phase>('IP');
   if (!analysis) return <><PageTitle title="Squad report" /><NeedsData /></>;
   const labels = slotLabels(tactic);
@@ -75,7 +75,7 @@ export function SquadScreen(): ReactNode {
   return (
     <>
       <PageTitle title="Squad report">
-        Best XI for {tactic.name}, average fit {fit(analysis.xiAverage)} out of 100. Tap a player to see candidates for that slot.
+        Best XI for {tactic.name}{settings.mode === 'moneyball' && ' on match stats alone'}, average fit {fit(analysis.xiAverage)} out of 100. Tap a player to see candidates for that slot.
       </PageTitle>
       <Notes items={analysis.warnings} />
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">

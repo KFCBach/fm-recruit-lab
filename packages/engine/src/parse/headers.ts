@@ -1,4 +1,4 @@
-import type { AttributeDef } from '../types';
+import type { AttributeDef, StatDef } from '../types';
 
 export type FieldId =
   | 'uid' | 'name' | 'age' | 'club' | 'division' | 'nationality' | 'positions'
@@ -32,6 +32,7 @@ export const normaliseHeader = (header: string): string =>
 export interface ColumnMap {
   fields: Partial<Record<FieldId, number>>;
   attributes: Record<string, number>;
+  stats: Record<string, number>;
   unusedHeaders: string[];
 }
 
@@ -58,10 +59,11 @@ export function mapColumns(
   rawHeaders: readonly string[],
   attributes: readonly AttributeDef[],
   looksLikeAttribute: ColumnCheck,
+  stats: readonly StatDef[] = [],
 ): ColumnMap {
   const headers = rawHeaders.map(normaliseHeader);
   const taken = new Set<number>();
-  const map: ColumnMap = { fields: {}, attributes: {}, unusedHeaders: [] };
+  const map: ColumnMap = { fields: {}, attributes: {}, stats: {}, unusedHeaders: [] };
 
   for (const def of attributes) {
     const column = findColumn(headers, [def.name, ...def.aliases, def.short], looksLikeAttribute);
@@ -73,6 +75,12 @@ export function mapColumns(
     const column = findColumn(headers, FIELD_ALIASES[field], (i) => !taken.has(i));
     if (column === undefined) continue;
     map.fields[field] = column;
+    taken.add(column);
+  }
+  for (const def of stats) {
+    const column = findColumn(headers, def.headers, (i) => !taken.has(i));
+    if (column === undefined) continue;
+    map.stats[def.id] = column;
     taken.add(column);
   }
   map.unusedHeaders = rawHeaders.filter((h, i) => h.trim() !== '' && !taken.has(i));

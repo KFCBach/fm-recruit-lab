@@ -1,4 +1,4 @@
-import type { AttributeDef, AttributeValue, Money, Player } from '../types';
+import type { AttributeDef, AttributeValue, Money, Player, StatDef } from '../types';
 import { isHiddenAttribute, parseAttribute, UNKNOWN_ATTRIBUTE } from './attributes';
 import { detectDelimiter, parseCsv, type Delimiter } from './csv';
 import { detectDateOrder, parseDate, type DateOrder } from './dates';
@@ -9,6 +9,7 @@ import { parsePositions } from './positions';
 
 export interface ParseOptions {
   attributes: readonly AttributeDef[];
+  stats?: readonly StatDef[];
   /** Overrides date-order detection for contract dates. */
   dateOrder?: DateOrder;
 }
@@ -20,6 +21,8 @@ export interface ParseReport {
   /** Display names, ready to show to the user. */
   missingAttributes: string[];
   missingFields: string[];
+  /** Only Moneyball mode needs these. Missing on files imported before it existed. */
+  missingStats?: string[];
   unusedHeaders: string[];
   warnings: string[];
 }
@@ -79,6 +82,17 @@ function readAttributes(
   return result;
 }
 
+/** Reads "0.35", "0,35", "45%", "-0.12" and "1,234" minutes. Blank and "-" are left out. */
+function readStats(row: readonly string[], map: ColumnMap): Record<string, number> {
+  return Object.fromEntries(Object.entries(map.stats).flatMap(([id, column]) => {
+    const match = /^([-−]?)(\d[\d.,]*)\s*%?$/.exec((row[column] ?? '').trim());
+    if (!match) return [];
+    // Only minutes reach the thousands, so a lone comma elsewhere is a decimal comma.
+    const value = parseNumber(match[2]!, id !== 'minutes');
+    return Number.isFinite(value) ? [[id, match[1] ? -value : value]] : [];
+  }));
+}
+
 function readPlayer(
   row: readonly string[], map: ColumnMap, defs: readonly AttributeDef[],
   dateOrder: DateOrder, onBad: (cell: string) => void,
@@ -105,6 +119,7 @@ function readPlayer(
     contractExpiry: parseDate(cell('contractExpiry'), dateOrder),
     averageRating: numberOrNull(cell('averageRating')),
     attributes: readAttributes(row, map, defs, onBad),
+    stats: readStats(row, map),
   };
 }
 
@@ -135,7 +150,7 @@ function describeProblems(
 export function parseExport(input: string, options: ParseOptions): ParseResult {
   const { format, delimiter, rows } = readTable(input);
   const [headers = [], ...body] = rows;
-  const map = mapColumns(headers, options.attributes, (c) => looksLikeAttributeColumn(body, c));
+  const map = mapColumns(headers, options.attributes, (c) => looksLikeAttributeColumn(body, c), options.stats);
   const expiry = map.fields.contractExpiry;
   const dateOrder = options.dateOrder
     ?? detectDateOrder(expiry === undefined ? [] : body.map((r) => r[expiry] ?? ''));
@@ -150,6 +165,7 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
       missingAttributes: options.attributes.filter((a) => map.attributes[a.id] === undefined).map((a) => a.name),
       missingFields: (Object.keys(FIELD_ALIASES) as FieldId[])
         .filter((f) => map.fields[f] === undefined).map((f) => FIELD_LABELS[f]),
+      missingStats: (options.stats ?? []).filter((d) => map.stats[d.id] === undefined).map((d) => d.headers[0]!),
       unusedHeaders: map.unusedHeaders,
       warnings: describeProblems(map, parsed, players.length, body.length, bad),
     },

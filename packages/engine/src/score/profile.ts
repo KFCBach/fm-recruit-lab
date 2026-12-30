@@ -1,5 +1,5 @@
 import { ATTRIBUTE_MAX, ATTRIBUTE_MIN } from '../parse/attributes';
-import type { AttributeDef, AttributeId, Player, Slot } from '../types';
+import type { AttributeId, Player, Slot } from '../types';
 import { attributeOf, midpoint, normalise, type WeightShares } from './roleFit';
 import { percentile } from './stats';
 
@@ -69,7 +69,7 @@ export function idealProfile(
 }
 
 /** Text to copy next to FM's Player Search filters. */
-export function profileText(profile: IdealProfile, slot: Slot, attributes: readonly AttributeDef[]): string {
+export function profileText(profile: IdealProfile, slot: Slot, attributes: readonly { id: string; name: string }[]): string {
   const name = (id: AttributeId): string => attributes.find((a) => a.id === id)?.name ?? id;
   return [`Position: ${slot}`, ...profile.lines.map((l) => `${name(l.attribute)}: at least ${l.min}`)].join('\n');
 }

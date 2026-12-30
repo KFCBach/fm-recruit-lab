@@ -27,8 +27,12 @@ it('skips damaged records and repairs outdated settings', async () => {
   const raw = await openDB('old', 1);
   await raw.put('tactics', { id: 'broken', slots: [] });
   await raw.put('settings', { ambition: 'gone', currency: '£', config: { need: {} } }, 'main');
+  const older: Partial<typeof DEFAULT_CONFIG> = { ...DEFAULT_CONFIG, profile: { size: 4 } };
+  delete older.moneyball;
   expect(await storage.tactics.list()).toEqual([]);
-  expect(await storage.loadSettings()).toMatchObject({ ambition: 'midTable', currency: '£', config: DEFAULT_CONFIG });
+  expect(await storage.loadSettings()).toMatchObject({ mode: 'scouted', ambition: 'midTable', currency: '£', config: DEFAULT_CONFIG });
+  await raw.put('settings', { ambition: 'title', config: older }, 'main');
+  expect((await storage.loadSettings())?.config).toEqual({ ...DEFAULT_CONFIG, profile: { size: 4 } });
 });
 
 describe('tactics', () => {

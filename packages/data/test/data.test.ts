@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { analyse, compileTactic, DEFAULT_CONFIG, parseExport, validateTactic } from '@fmrl/engine';
+import { analyse, analyseMoneyball, compileTactic, DEFAULT_CONFIG, parseExport, SLOTS, validateTactic } from '@fmrl/engine';
 import { describe, expect, it } from 'vitest';
-import { ATTRIBUTES, configSchema, exportTactic, FORMATIONS, importTactic, ROLE_SOURCE, ROLES, STYLES } from '../src';
+import { ATTRIBUTES, configSchema, exportTactic, FORMATIONS, importTactic, ROLE_SOURCE, ROLES, STAT_POSITIONS, STATS, STYLES } from '../src';
 
 const ids = new Set(ATTRIBUTES.map((a) => a.id));
 const load = (name: string) =>
-  parseExport(readFileSync(new URL(`../../../fixtures/${name}`, import.meta.url), 'utf8'), { attributes: ATTRIBUTES });
+  parseExport(readFileSync(new URL(`../../../fixtures/${name}`, import.meta.url), 'utf8'), { attributes: ATTRIBUTES, stats: STATS });
 
 describe('seed data', () => {
   it('has 47 attributes and 40 + 39 unverified roles', () => {
@@ -50,12 +50,30 @@ describe('fixtures', () => {
     expect([squad, league, shortlist].map((f) => f.players.length)).toEqual([26, 520, 40]);
     expect(squad.report).toMatchObject({ missingAttributes: [], missingFields: [], warnings: [] });
     expect(shortlist.report.missingAttributes).toEqual(['Eccentricity', 'Punching', 'Corners', 'Long Throws']);
-    expect(shortlist.report.unusedHeaders).toEqual(['Pas %']);
+    expect(shortlist.report.unusedHeaders).toEqual(['Morale']);
   });
   it('reads the same squad from CSV and HTML', () => {
     const html = load('squad.html');
     expect(html.report.format).toBe('html');
     expect(html.players).toEqual(squad.players);
+  });
+  const moneyball = (config = DEFAULT_CONFIG, players = squad.players) => analyseMoneyball({
+    squad: players, league: league.players, shortlist: shortlist.players, tactic: FORMATIONS[0]!, roles: ROLES, styles: STYLES,
+    ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, gameDate: '2027-01-10', config,
+  }, STATS, STAT_POSITIONS);
+  it('Moneyball never uses attributes, and leaves out players without minutes', () => {
+    const blind = squad.players.map((p) => ({ ...p, attributes: {} }));
+    const result = moneyball(DEFAULT_CONFIG, blind);
+    expect(result.needRanking).toEqual(moneyball().needRanking);
+    expect(result.warnings.join(' ')).toContain('under 90 minutes');
+    for (const s of result.slots) {
+      expect(s.profile.lines.every((l) => STATS.some((d) => d.id === l.attribute))).toBe(true);
+      for (const c of [...s.candidates.starters, ...s.candidates.depth]) expect(c.player.stats?.minutes).toBeGreaterThanOrEqual(90);
+    }
+  });
+  it('stat positions cover every slot exactly once and use known stats', () => {
+    expect(STAT_POSITIONS.flatMap((p) => p.slots).sort()).toEqual([...SLOTS].sort());
+    for (const p of STAT_POSITIONS) for (const id of Object.keys(p.weights)) expect(STATS.map((s) => s.id)).toContain(id);
   });
   it.each(FORMATIONS.map((f) => [f.id, f] as const))('analyses %s end to end', (_, tactic) => {
     const result = analyse({

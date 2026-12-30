@@ -1,0 +1,38 @@
+{
+  "stats": [
+    {"id": "minutes", "name": "Minutes", "headers": ["Minutes", "Mins"]},
+    {"id": "npxg90", "name": "Non-penalty xG per 90", "headers": ["NP-xG/90"]},
+    {"id": "goals90", "name": "Goals per 90", "headers": ["Goals per 90 minutes", "Gls/90"]},
+    {"id": "sot90", "name": "Shots on target per 90", "headers": ["ShT/90"]},
+    {"id": "conversion", "name": "Conversion %", "headers": ["Conv %"]},
+    {"id": "xa90", "name": "Expected assists per 90", "headers": ["xA/90"]},
+    {"id": "chances90", "name": "Chances created per 90", "headers": ["Ch C/90"]},
+    {"id": "keyPasses90", "name": "Open-play key passes per 90", "headers": ["OP-KP/90"]},
+    {"id": "progressive90", "name": "Progressive passes per 90", "headers": ["Pr passes/90"]},
+    {"id": "passPct", "name": "Pass completion %", "headers": ["Pas %"]},
+    {"id": "dribbles90", "name": "Dribbles per 90", "headers": ["Drb/90"]},
+    {"id": "crosses90", "name": "Open-play crosses completed per 90", "headers": ["OP-Crs C/90"]},
+    {"id": "possWon90", "name": "Possession won per 90", "headers": ["Poss Won/90"]},
+    {"id": "interceptions90", "name": "Interceptions per 90", "headers": ["Int/90"]},
+    {"id": "tacklePct", "name": "Tackle success %", "headers": ["Tck R"]},
+    {"id": "tackles90", "name": "Tackles per 90", "headers": ["Tck/90"]},
+    {"id": "pressures90", "name": "Pressures completed per 90", "headers": ["Pres C/90"]},
+    {"id": "headerPct", "name": "Headers won %", "headers": ["Hdr %"]},
+    {"id": "headers90", "name": "Headers won per 90", "headers": ["Hdrs W/90"]},
+    {"id": "clearances90", "name": "Clearances per 90", "headers": ["Clr/90"]},
+    {"id": "blocks90", "name": "Blocks per 90", "headers": ["Blk/90"]},
+    {"id": "prevented90", "name": "Goals prevented per 90", "headers": ["xGP/90"]},
+    {"id": "savePct", "name": "Save %", "headers": ["Sv %"]},
+    {"id": "cleanSheets90", "name": "Clean sheets per 90", "headers": ["Cln/90"]}
+  ],
+  "positions": [
+    {"id": "GK", "name": "Goalkeeper", "slots": ["GK"], "key": ["prevented90", "savePct"], "useful": ["cleanSheets90", "passPct"]},
+    {"id": "CB", "name": "Centre-back", "slots": ["DC"], "key": ["headerPct", "interceptions90", "tacklePct"], "useful": ["headers90", "clearances90", "blocks90", "passPct", "progressive90"]},
+    {"id": "FB", "name": "Full-back", "slots": ["DL", "DR", "WBL", "WBR"], "key": ["tacklePct", "interceptions90", "crosses90"], "useful": ["xa90", "possWon90", "dribbles90", "progressive90"]},
+    {"id": "DM", "name": "Defensive midfielder", "slots": ["DM"], "key": ["possWon90", "interceptions90", "progressive90"], "useful": ["tacklePct", "passPct", "pressures90"]},
+    {"id": "CM", "name": "Central midfielder", "slots": ["MC"], "key": ["progressive90", "keyPasses90", "possWon90"], "useful": ["passPct", "pressures90", "xa90"]},
+    {"id": "AM", "name": "Attacking midfielder", "slots": ["AMC"], "key": ["chances90", "xa90", "keyPasses90"], "useful": ["npxg90", "dribbles90", "progressive90"]},
+    {"id": "W", "name": "Winger", "slots": ["ML", "MR", "AML", "AMR"], "key": ["dribbles90", "chances90", "xa90"], "useful": ["npxg90", "crosses90", "sot90"]},
+    {"id": "ST", "name": "Striker", "slots": ["ST"], "key": ["npxg90", "sot90", "conversion"], "useful": ["goals90", "xa90", "pressures90"]}
+  ]
+}

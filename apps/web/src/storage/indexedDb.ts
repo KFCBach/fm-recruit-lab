@@ -12,16 +12,17 @@ type StoreName = 'tactics' | 'roles' | 'datasets';
 type Database = IDBPDatabase<Schema>;
 
 export const DEFAULT_SETTINGS: Settings = {
-  ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, currency: '€', gameDate: null,
+  mode: 'scouted', ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, currency: '€', gameDate: null,
   activeTacticId: null, config: DEFAULT_CONFIG,
 };
 
 /** Data saved by an older version of the app may not fit any more, so it is checked when read. */
 function repairSettings(saved: Settings): Settings {
-  const config = configSchema.safeParse(saved.config);
+  const config = configSchema.safeParse({ ...DEFAULT_CONFIG, ...saved.config });
   return {
     ...DEFAULT_SETTINGS, ...saved,
     ambition: AMBITIONS.includes(saved.ambition) ? saved.ambition : DEFAULT_SETTINGS.ambition,
+    mode: saved.mode === 'moneyball' ? 'moneyball' : 'scouted',
     config: config.success ? config.data : DEFAULT_CONFIG,
   };
 }

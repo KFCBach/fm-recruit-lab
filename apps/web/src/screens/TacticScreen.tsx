@@ -107,7 +107,7 @@ function SlotEditor({ slot, label, phase }: { slot: TacticSlot; label: string; p
 }
 
 export function TacticScreen(): ReactNode {
-  const { tactic, tacticProblems, roles } = useApp();
+  const { tactic, tacticProblems, roles, settings } = useApp();
   const [phase, setPhase] = useState<Phase>('IP');
   const [selected, setSelected] = useState<string>(tactic.slots[0]!.id);
   const labels = slotLabels(tactic);
@@ -117,7 +117,7 @@ export function TacticScreen(): ReactNode {
     <>
       <PageTitle title="Tactic">Tap a player to set the position and role in each phase. Changes save as you go.</PageTitle>
       <TacticBar />
-      <Notes items={tacticProblems} />
+      <Notes items={[...tacticProblems, ...(settings.mode === 'moneyball' ? ['Moneyball is on: only positions count. Roles, weights and style are ignored.'] : [])]} />
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <div>
           <PhaseToggle phase={phase} onChange={setPhase} />

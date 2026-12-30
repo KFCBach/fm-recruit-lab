@@ -3,7 +3,7 @@ import { useApp } from '../state';
 
 /** Explains what is missing before a report can be shown. */
 export function NeedsData(): ReactNode {
-  const { datasets, tacticProblems } = useApp();
+  const { datasets, tacticProblems, analysing, analysisError } = useApp();
   if (!datasets.squad) {
     return (
       <p className="panel">
@@ -19,5 +19,6 @@ export function NeedsData(): ReactNode {
       </div>
     );
   }
+  if (!analysing && analysisError) return <p role="alert" className="panel">{analysisError}</p>;
   return <p className="text-muted" role="status">Working out your best XI…</p>;
 }

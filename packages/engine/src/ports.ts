@@ -19,6 +19,8 @@ export interface Dataset {
 }
 
 export interface Settings {
+  /** Rate players on scouted attributes or on match stats alone. */
+  mode: 'scouted' | 'moneyball';
   ambition: Ambition;
   budget: Budget;
   currency: string;

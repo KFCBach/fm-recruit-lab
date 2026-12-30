@@ -1,5 +1,5 @@
-import { ATTRIBUTES } from '@fmrl/data';
-import { analyse, parseExport, type DatasetKind, type Player } from '@fmrl/engine';
+import { ATTRIBUTES, STAT_POSITIONS, STATS } from '@fmrl/data';
+import { analyse, analyseMoneyball, parseExport, type DatasetKind, type Player } from '@fmrl/engine';
 import type { Reply, Request } from './protocol';
 
 const players: Record<DatasetKind, Player[]> = { squad: [], league: [], shortlist: [] };
@@ -10,9 +10,13 @@ function handle(message: Request): Reply | null {
       players[message.kind] = message.players;
       return null;
     case 'parse':
-      return { type: 'parsed', id: message.id, result: parseExport(message.text, { attributes: ATTRIBUTES }) };
-    case 'analyse':
-      return { type: 'analysed', id: message.id, result: analyse({ ...message.request, ...players }) };
+      return { type: 'parsed', id: message.id, result: parseExport(message.text, { attributes: ATTRIBUTES, stats: STATS }) };
+    case 'analyse': {
+      const { mode, ...request } = message.request;
+      const input = { ...request, ...players };
+      const result = mode === 'moneyball' ? analyseMoneyball(input, STATS, STAT_POSITIONS) : analyse(input);
+      return { type: 'analysed', id: message.id, result };
+    }
   }
 }
 

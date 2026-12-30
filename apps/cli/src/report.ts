@@ -1,4 +1,4 @@
-import { profileText, type Analysis, type AttributeDef, type Candidate, type Money, type ParseReport, type SlotReport } from '@fmrl/engine';
+import { profileText, type Analysis, type Candidate, type Money, type ParseReport, type SlotReport } from '@fmrl/engine';
 
 const num = (n: number): string => n.toFixed(1);
 const money = (m: Money): string => m.raw || 'unknown';
@@ -33,18 +33,18 @@ const candidateRow = (c: Candidate): string[] => [
 
 const CANDIDATE_HEAD = ['Player', 'Age', 'Club', 'Fit', 'Range', 'XI change', 'Score', 'Value', 'Wage', 'Flags'];
 
-function slotSection(slot: SlotReport, attributes: readonly AttributeDef[], top: number): string {
+function slotSection(slot: SlotReport, attributes: readonly { id: string; name: string }[], top: number): string {
   const { starters, depth } = slot.candidates;
   const list = (title: string, items: readonly Candidate[]): string =>
     items.length === 0 ? `${title}: none` : `${title}:\n${table([CANDIDATE_HEAD, ...items.slice(0, top).map(candidateRow)])}`;
   return [
     `--- ${slot.slot.id} (need ${num(slot.need.total)}) ---`,
-    profileText(slot.profile, slot.slot.ipSlot, attributes) + (slot.profile.reachable ? '' : '\n(20s in these alone would not reach the target)'),
+    profileText(slot.profile, slot.slot.ipSlot, attributes) + (slot.profile.reachable ? '' : '\n(even the best values here would not reach the target)'),
     '', list('Would start', starters), ...(starters.length < top ? [list('Better backups', depth)] : []),
   ].join('\n');
 }
 
-export function renderAnalysis(a: Analysis, attributes: readonly AttributeDef[], slotCount: number, top: number): string {
+export function renderAnalysis(a: Analysis, attributes: readonly { id: string; name: string }[], slotCount: number, top: number): string {
   const ranked = a.needRanking.flatMap((id) => a.slots.find((s) => s.slot.id === id) ?? []);
   return [
     ...a.warnings.map((w) => `Note: ${w}`),

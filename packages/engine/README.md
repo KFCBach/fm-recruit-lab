@@ -52,6 +52,17 @@ Values are rounded down, then raised one at a time until the target is met again
   Free agents have no fee, and a missing wage costs them nothing.
 - `scoutFurther` is set when the fit range is wider than 15 or under 75% of the weight is scouted.
 
+## Moneyball mode
+`analyseMoneyball` uses match stats only. Attributes, roles and styles are ignored; positions still count.
+- Each stat becomes a percentile within its position group, on the 1-20 scale, and then goes through the formulas above.
+  The pool is league players in that group, or everyone imported when there are fewer than `minPool`.
+- `doubt = priorMinutes / (minutes + priorMinutes)`. A stat moves towards the pool's median by that share, and its
+  percentile gets a range of `maxDoubt * doubt` points either way. That range drives the uncertainty penalty and flag.
+- Players under `minMinutes` are left out, squad members included, and the report says how many.
+- Ideal profiles are converted back to real stat values.
+- Which stats count where is in `packages/data/json/stats.json`: key 3, useful 1. These weights are a judgement, not measured.
+- League strength is not adjusted for, so stats from a weaker league look better than they are.
+
 ## Limits
 - Amounts in different currencies are not converted. `analyse` warns when files mix them.
 - A player is a free agent if the club cell says so ("Free Agent", "No Club"...) or is blank with no wage shown.

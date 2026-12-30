@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { slotLabels } from '../tactics';
 import { Button, Check, Notes, NumberField, PageTitle } from '../ui/controls';
-import { attributeName, attributeText, clubText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, wageText } from '../ui/format';
+import { attributeName, attributeText, clubText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 
 const slotFromHash = (): string | null => window.location.hash.split('/')[1] ?? null;
@@ -18,7 +18,7 @@ function Filters(): ReactNode {
         <NumberField label="Oldest age" value={filter.maxAge} placeholder="Any" onChange={(maxAge) => setFilter({ ...filter, maxAge })} />
         <NumberField label={`Highest fee (${settings.currency})`} value={filter.maxFee} placeholder="Any" step={100000} onChange={(maxFee) => setFilter({ ...filter, maxFee })} />
         <NumberField label={`Highest weekly wage (${settings.currency})`} value={filter.maxWeeklyWage} placeholder="Any" step={500} onChange={(maxWeeklyWage) => setFilter({ ...filter, maxWeeklyWage })} />
-        <NumberField label="Widest fit range" hint="Lower means better scouted" value={filter.maxFitRange} placeholder="Any" max={100} onChange={(maxFitRange) => setFilter({ ...filter, maxFitRange })} />
+        <NumberField label="Widest fit range" hint="Lower means more certain" value={filter.maxFitRange} placeholder="Any" max={100} onChange={(maxFitRange) => setFilter({ ...filter, maxFitRange })} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <Check label="Free agents only" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
@@ -31,14 +31,17 @@ function Filters(): ReactNode {
 
 function Comparison({ report, candidate, starter }: { report: SlotReport; candidate: Candidate; starter: RatedPlayer | null }): ReactNode {
   const { slot } = report;
+  const moneyball = useApp().settings.mode === 'moneyball';
   const value = (p: RatedPlayer | Candidate | null, id: string) => p?.player.attributes[id] ?? UNKNOWN_ATTRIBUTE;
   const totals: [string, number, number | undefined][] = [
     ['Fit', candidate.fit.mid, starter?.fit.mid],
-    [`In possession: ${slot.ipRole.name}`, candidate.fit.ip, starter?.fit.ip],
-    [`Out of possession: ${slot.oopRole.name}`, candidate.fit.oop, starter?.fit.oop],
+    ...(moneyball ? [] : [
+      [`In possession: ${slot.ipRole.name}`, candidate.fit.ip, starter?.fit.ip],
+      [`Out of possession: ${slot.oopRole.name}`, candidate.fit.oop, starter?.fit.oop],
+    ] satisfies [string, number, number | undefined][]),
   ];
   const change = (n: number): ReactNode => (
-    <td className={`text-right font-semibold ${n > 0 ? LEVEL_TEXT.good : n < 0 ? LEVEL_TEXT.bad : 'text-muted'}`}>{n > 0 ? '+' : ''}{Number(n.toFixed(1))}</td>
+    <td className={`text-right font-semibold ${n > 0 ? LEVEL_TEXT.good : n < 0 ? LEVEL_TEXT.bad : 'text-muted'}`}>{n > 0 ? '+' : ''}{Number(n.toFixed(2))}</td>
   );
   return (
     <div className="mt-3 overflow-x-auto">
@@ -49,6 +52,14 @@ function Comparison({ report, candidate, starter }: { report: SlotReport; candid
             <tr key={label}><td className="font-medium !whitespace-normal">{label}</td><td className="text-right">{fit(a)}</td><td className="text-right">{b === undefined ? '-' : fit(b)}</td>{change(a - (b ?? 0))}</tr>
           ))}
           {slot.combined.map(([id]) => {
+            const stat = statId(id);
+            if (stat) {
+              const [x, y] = [candidate.player.stats?.[stat], starter?.player.stats?.[stat]];
+              return (
+                <tr key={id}><td>{attributeName(stat)}</td><td className="text-right">{x ?? '?'}</td><td className="text-right">{y ?? '?'}</td>
+                  {x !== undefined && y !== undefined ? change(x - y) : <td className="text-right text-muted">?</td>}</tr>
+              );
+            }
             const [a, b] = [value(candidate, id), value(starter, id)];
             return (
               <tr key={id}><td>{attributeName(id)}</td><td className="text-right">{attributeText(a)}</td><td className="text-right">{attributeText(b)}</td>
@@ -69,7 +80,8 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
   const [open, setOpen] = useState(false);
   const { player, fit: f, flags } = candidate;
   const starts = candidate.deltaXI > 0;
-  const notes = flags.flatMap((flag) => (flag === 'freeAgent' ? [] : [FLAG_TEXT[flag]]));
+  const moneyball = useApp().settings.mode === 'moneyball';
+  const notes = flags.flatMap((flag) => (flag === 'freeAgent' ? [] : [moneyball && flag === 'scoutFurther' ? 'Few minutes or missing stats' : FLAG_TEXT[flag]]));
   return (
     <li className="panel">
       <div className="flex items-start justify-between gap-3">
@@ -131,7 +143,7 @@ export function RecruitScreen(): ReactNode {
         ))}
       </nav>
       <p className="mb-4 text-sm">
-        <strong>{labels[report.slot.id]}</strong>: {report.slot.ipRole.name} in possession, {report.slot.oopRole.name} out of possession.{' '}
+        <strong>{labels[report.slot.id]}</strong>: {settings.mode === 'moneyball' ? 'rated on match stats, not on roles.' : `${report.slot.ipRole.name} in possession, ${report.slot.oopRole.name} out of possession.`}{' '}
         {starter ? `${starter.player.name} starts now with a fit of ${fit(starter.fit.mid)}` : 'Nobody starts here now'}. The target is {fit(report.need.target)}.
       </p>
       <Filters />

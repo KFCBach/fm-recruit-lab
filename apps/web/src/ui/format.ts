@@ -1,8 +1,11 @@
-import { ATTRIBUTES } from '@fmrl/data';
+import { ATTRIBUTES, STATS } from '@fmrl/data';
 import type { AttributeValue, CandidateFlag, Money, Player } from '@fmrl/engine';
 
-const NAMES = new Map(ATTRIBUTES.map((a) => [a.id, a.name]));
+const NAMES = new Map([...ATTRIBUTES, ...STATS].map((a) => [a.id, a.name]));
 export const attributeName = (id: string): string => NAMES.get(id) ?? id;
+
+/** Moneyball ids look like "ST:npxg90". Returns the stat id, or null for an attribute. */
+export const statId = (id: string): string | null => id.split(':')[1] ?? null;
 
 export const fit = (n: number): string => n.toFixed(1);
 export const signed = (n: number): string => (n > 0 ? '+' : '') + n.toFixed(1);

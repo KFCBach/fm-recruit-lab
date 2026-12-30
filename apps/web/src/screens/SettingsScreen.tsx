@@ -5,7 +5,7 @@ import { Button, Check, Field, NumberField, PageTitle, Select } from '../ui/cont
 
 const AMBITION_TEXT: Record<Ambition, string> = { survive: 'Survive', midTable: 'Mid-table', title: 'Promotion or title' };
 
-interface Constant { label: string; hint?: string; get: (c: EngineConfig) => number; set: (c: EngineConfig, n: number) => EngineConfig; max?: number; step?: number }
+interface Constant { label: string; hint?: string; get: (c: EngineConfig) => number; set: (c: EngineConfig, n: number) => EngineConfig; min?: number; max?: number; step?: number }
 
 type NumberKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T] & string;
 
@@ -37,6 +37,10 @@ const SECTIONS: readonly { title: string; items: Constant[] }[] = [
     constant('need', 'backupWeight', 'Weight of the backup gap', { max: 10, step: 0.05 }), constant('need', 'ageThreshold', 'Age risk starts at', { max: 60 }),
     constant('need', 'agePoints', 'Points for age risk', { max: 100 }), constant('need', 'agePointsPerExtraYear', 'Extra points per later year', { max: 100, step: 0.5 }),
     constant('need', 'contractMonths', 'Contract risk within (months)', { max: 60 }), constant('need', 'contractPoints', 'Points for contract risk', { max: 100 }),
+  ] },
+  { title: 'Moneyball', items: [
+    constant('moneyball', 'minMinutes', 'Fewest minutes to be rated', { max: 5000 }), constant('moneyball', 'priorMinutes', 'Minutes until stats count half', { min: 1, max: 5000 }),
+    constant('moneyball', 'maxDoubt', 'Doubt with no minutes (percentile points)', { max: 100 }),
   ] },
   { title: 'Candidates', items: [
     constant('candidates', 'uncertaintyWeight', 'Penalty per point of fit range', { max: 10, step: 0.05 }), constant('candidates', 'valueWeight', 'Penalty for using the full fee budget', { max: 100 }),
@@ -106,7 +110,7 @@ function ConfigEditor(): ReactNode {
           <details key={title} className="panel">
             <summary className="min-h-10 cursor-pointer py-2 font-medium">{title}</summary>
             <div className="mt-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((f) => <NumberField key={f.label} label={f.label} hint={f.hint} value={f.get(config)} max={f.max} step={f.step}
+              {items.map((f) => <NumberField key={f.label} label={f.label} hint={f.hint} value={f.get(config)} min={f.min} max={f.max} step={f.step}
                 onChange={(n) => { if (n !== null) setConfig(f.set(config, n)); }} />)}
             </div>
           </details>
@@ -124,6 +128,9 @@ export function SettingsScreen(): ReactNode {
     <>
       <PageTitle title="Settings" />
       <div className="panel grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Select label="Rate players on" hint={settings.mode === 'moneyball' ? 'Roles and attributes are ignored. Exports need match stats.' : 'What your scouts have revealed, for the roles you set.'}
+          value={settings.mode} options={[{ value: 'scouted', label: 'Scouted attributes' }, { value: 'moneyball', label: 'Match stats (Moneyball)' }]}
+          onChange={(v) => updateSettings({ mode: v === 'moneyball' ? 'moneyball' : 'scouted' })} />
         <Select label="Ambition" hint="Sets how good a starter has to be." value={settings.ambition}
           options={AMBITIONS.map((a) => ({ value: a, label: AMBITION_TEXT[a] }))} onChange={(v) => updateSettings({ ambition: v as Ambition })} />
         <Field label="In-game date" hint="Exports do not include it. Used for contracts ending soon.">

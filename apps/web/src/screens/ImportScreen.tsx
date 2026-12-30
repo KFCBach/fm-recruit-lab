@@ -12,10 +12,12 @@ const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
 ];
 const PREVIEW_ROWS = 50;
 
-function missingNotes({ report }: Dataset): string[] {
+function missingNotes({ report }: Dataset, moneyball: boolean): string[] {
   const list = (names: string[]): string => names.join(', ');
   return [
-    ...(report.missingAttributes.length > 0 ? [`Attributes not in this file, counted as unscouted: ${list(report.missingAttributes)}.`] : []),
+    ...(moneyball && !report.missingStats ? ['Import this file again to read its match stats for Moneyball.'] : []),
+    ...(moneyball && report.missingStats?.length ? [`Stat columns not in this file: ${list(report.missingStats)}.`] : []),
+    ...(!moneyball && report.missingAttributes.length > 0 ? [`Attributes not in this file, counted as unscouted: ${list(report.missingAttributes)}.`] : []),
     ...(report.missingFields.length > 0 ? [`Columns not in this file: ${list(report.missingFields)}.`] : []),
     ...report.warnings,
   ];
@@ -49,7 +51,7 @@ function Preview({ dataset }: { dataset: Dataset }): ReactNode {
 }
 
 function DropZone({ id, title, help }: (typeof KINDS)[number]): ReactNode {
-  const { datasets, importData, removeData } = useApp();
+  const { datasets, importData, removeData, settings } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
@@ -86,7 +88,7 @@ function DropZone({ id, title, help }: (typeof KINDS)[number]): ReactNode {
       {dataset && (
         <div className="mt-3">
           <p className="mb-2 text-sm"><strong>{dataset.players.length} players</strong> from {dataset.fileName}</p>
-          <Notes items={missingNotes(dataset)} />
+          <Notes items={missingNotes(dataset, settings.mode === 'moneyball')} />
           <Preview dataset={dataset} />
         </div>
       )}

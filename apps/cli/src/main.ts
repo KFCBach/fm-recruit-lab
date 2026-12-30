@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ATTRIBUTES, FORMATIONS, importTactic, mergeRoles, ROLES, STYLES } from '@fmrl/data';
+import { ATTRIBUTES, FORMATIONS, importTactic, mergeRoles, ROLES, STAT_POSITIONS, STATS, STYLES } from '@fmrl/data';
 import {
-  AMBITIONS, analyse, DEFAULT_CONFIG, parseDate, parseExport, parseMoney,
-  type DataSource, type Player, type Role, type Tactic,
+  AMBITIONS, analyse, analyseMoneyball, DEFAULT_CONFIG, parseDate, parseExport, parseMoney,
+  type AnalysisInput, type DataSource, type Player, type Role, type Tactic,
 } from '@fmrl/engine';
 import { importSummary, renderAnalysis } from './report';
 
@@ -21,6 +21,7 @@ const HELP = `Usage: pnpm cli --squad <file> [options]
   --date <yyyy-mm-dd>  In-game date, used for contract risk.
   --slots <n>          How many of the neediest slots to detail. Default 3.
   --top <n>            Candidates per slot. Default 5.
+  --moneyball          Rate players on match stats alone. Needs Minutes and stat columns.
   --json               Print the full analysis as JSON.`;
 
 const fileSource = (path: string): DataSource => ({
@@ -30,7 +31,7 @@ const fileSource = (path: string): DataSource => ({
 async function loadPlayers(kind: string, path: string | undefined, log: (s: string) => void): Promise<Player[]> {
   if (path === undefined) return [];
   const { fileName, text } = await fileSource(path).load();
-  const { players, report } = parseExport(text, { attributes: ATTRIBUTES });
+  const { players, report } = parseExport(text, { attributes: ATTRIBUTES, stats: STATS });
   log(importSummary(kind, fileName, players.length, report));
   return players;
 }
@@ -77,6 +78,7 @@ async function main(argv: string[]): Promise<void> {
       squad: text, league: text, shortlist: text, style: text, budget: text, wages: text, date: text,
       tactic: { ...text, default: '4-2-3-1' }, ambition: { ...text, default: 'midTable' },
       slots: { ...text, default: '3' }, top: { ...text, default: '5' },
+      moneyball: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false }, help: { type: 'boolean', default: false },
     },
   });
@@ -89,7 +91,7 @@ async function main(argv: string[]): Promise<void> {
   const log = (s: string): void => { if (!v.json) console.log(s); };
   const { tactic, roles } = await loadTactic(v.tactic);
   const styleId = v.style === undefined ? tactic.styleId : oneOf('style', v.style, STYLES.map((s) => s.id));
-  const result = analyse({
+  const input: AnalysisInput = {
     squad: await loadPlayers('Squad', v.squad, log),
     league: await loadPlayers('League', v.league, log),
     shortlist: await loadPlayers('Shortlist', v.shortlist, log),
@@ -98,9 +100,10 @@ async function main(argv: string[]): Promise<void> {
     budget: { transfer: amount('budget', v.budget), weeklyWage: amount('wages', v.wages) },
     gameDate: gameDate(v.date),
     config: { ...DEFAULT_CONFIG, candidates: { ...DEFAULT_CONFIG.candidates, topN: Math.max(top, DEFAULT_CONFIG.candidates.topN) } },
-  });
+  };
+  const result = v.moneyball ? analyseMoneyball(input, STATS, STAT_POSITIONS) : analyse(input);
   console.log(v.json ? JSON.stringify(result, null, 2)
-    : renderAnalysis(result, ATTRIBUTES, count('slots', v.slots), top));
+    : renderAnalysis(result, [...ATTRIBUTES, ...STATS], count('slots', v.slots), top));
 }
 
 main(process.argv.slice(2)).catch((error: unknown) => {

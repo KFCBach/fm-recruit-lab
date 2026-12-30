@@ -2,6 +2,7 @@ export * from './types';
 export * from './config';
 export * from './ports';
 export * from './analyse';
+export * from './moneyball';
 export * from './parse/parseExport';
 export { parseAttribute, UNKNOWN_ATTRIBUTE } from './parse/attributes';
 export { parseMoney, moneyMid, weeklyWage, unknownMoney } from './parse/money';
