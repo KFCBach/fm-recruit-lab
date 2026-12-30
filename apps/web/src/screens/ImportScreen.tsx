@@ -3,6 +3,7 @@ import { useState, type DragEvent, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { fileSource, sampleSource } from '../storage/sources';
 import { Button, Notes, PageTitle } from '../ui/controls';
+import { Icon } from '../ui/Icon';
 import { clubText, dateText, feeText, wageText } from '../ui/format';
 
 const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
@@ -31,7 +32,7 @@ const scouted = (p: Player): string => {
 function Preview({ dataset }: { dataset: Dataset }): ReactNode {
   return (
     <details className="mt-3">
-      <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-accent">Preview players</summary>
+      <summary className="cursor-pointer py-3 text-sm font-medium text-accent">Preview players</summary>
       <div className="max-h-96 overflow-auto rounded-md border border-line">
         <table className="data-table">
           <thead className="sticky top-0 bg-sunken"><tr>{['Player', 'Position', 'Age', 'Club', 'Value', 'Wage', 'Contract ends', 'Scouted'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
@@ -75,19 +76,20 @@ function DropZone({ id, title, help }: (typeof KINDS)[number]): ReactNode {
   return (
     <section className="panel" aria-label={title}>
       <div className="flex items-start justify-between gap-3">
-        <div><h2 className="text-xl">{title}</h2><p className="text-sm text-muted">{help}</p></div>
+        <div><h2 className="text-lg">{title}</h2><p className="text-sm text-muted">{help}</p></div>
         {dataset && <Button onClick={() => removeData(id)} aria-label={`Remove ${title}`}>Remove</Button>}
       </div>
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
-        className={`mt-3 flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed p-3 text-center text-sm focus-within:border-accent ${over ? 'border-accent bg-sunken' : 'border-line'}`}>
+        className={`mt-3 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors hover:border-accent p-3 text-center text-sm focus-within:border-accent ${over ? 'border-accent bg-sunken' : 'border-line'}`}>
         <input type="file" accept=".csv,.html,.htm,.txt" className="sr-only" disabled={busy}
           onChange={(e) => { const file = e.target.files?.[0]; if (file) void load(fileSource(file)); e.target.value = ''; }} />
+        {!busy && <span className="mb-2 text-accent"><Icon name="import" /></span>}
         {busy ? 'Reading…' : <span><span className="font-medium text-accent">{dataset ? 'Replace the file' : 'Choose a CSV or HTML file'}</span> or drop it here</span>}
       </label>
       {error && <p role="alert" className="mt-2 text-sm text-bad">{error}</p>}
       {dataset && (
         <div className="mt-3">
-          <p className="mb-2 text-sm"><strong>{dataset.players.length} players</strong> from {dataset.fileName}</p>
+          <p className="mb-2 text-sm"><strong className="block text-2xl">{dataset.players.length} players</strong> from {dataset.fileName}</p>
           <Notes items={missingNotes(dataset, settings.mode === 'moneyball')} />
           <Preview dataset={dataset} />
         </div>

@@ -6,6 +6,7 @@ import { SquadScreen } from './screens/SquadScreen';
 import { TacticScreen } from './screens/TacticScreen';
 import { useApp } from './state';
 import { Button } from './ui/controls';
+import { Icon } from './ui/Icon';
 
 const SCREENS = {
   import: ['Import', ImportScreen], tactic: ['Tactic', TacticScreen], squad: ['Squad', SquadScreen],
@@ -31,13 +32,13 @@ function useScreen(): ScreenId {
 
 function Nav({ current }: { current: ScreenId }): ReactNode {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] sm:static sm:border-0 sm:bg-transparent sm:pb-0">
-      <ul className="flex">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:static lg:border-0 lg:bg-transparent lg:pb-0">
+      <ul className="flex lg:flex-col lg:gap-1">
         {IDS.map((id) => (
           <li key={id} className="flex-1">
             <a href={`#${id}`} aria-current={id === current ? 'page' : undefined}
-              className="flex min-h-12 items-center justify-center border-t-2 border-transparent px-3 text-sm font-medium text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-accent sm:border-t-0 sm:border-b-2">
-              {SCREENS[id][0]}
+              className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink aria-[current=page]:text-accent lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:px-3 lg:text-sm lg:text-[#b9c4d6] lg:hover:bg-white/5 lg:hover:text-white lg:focus-visible:outline-white lg:aria-[current=page]:bg-white/12 lg:aria-[current=page]:text-white">
+              <Icon name={id} />{SCREENS[id][0]}
             </a>
           </li>
         ))}
@@ -46,22 +47,39 @@ function Nav({ current }: { current: ScreenId }): ReactNode {
   );
 }
 
+function DataStatus(): ReactNode {
+  const { datasets, settings } = useApp();
+  const rows: [string, ReactNode][] = [
+    ...([['Squad', 'squad'], ['League', 'league'], ['Shortlist', 'shortlist']] as const)
+      .map(([label, id]): [string, ReactNode] => [label, datasets[id]?.players.length ?? 'None']),
+    ['Rated on', settings.mode === 'moneyball' ? 'Match stats' : 'Attributes'],
+  ];
+  return (
+    <dl aria-label="Loaded data" className="mt-auto hidden space-y-2 border-t border-white/15 px-3 pt-4 text-sm text-[#b9c4d6] lg:block">
+      {rows.map(([label, value]) => <div key={label} className="flex justify-between"><dt>{label}</dt><dd className="font-medium text-white">{value}</dd></div>)}
+    </dl>
+  );
+}
+
 export function App(): ReactNode {
   const screen = useScreen();
   const { notice, setNotice } = useApp();
   const Screen = SCREENS[screen][1];
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 sm:pb-12">
-      <header className="flex items-center justify-between gap-4 py-3">
-        <p className="font-display text-xl font-semibold">FM Recruit Lab</p>
+    <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <header className="bg-side px-4 py-3 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:overflow-y-auto lg:px-3 lg:py-5">
+        <p className="text-lg font-semibold tracking-tight lg:px-3">FM Recruit Lab</p>
         <Nav current={screen} />
+        <DataStatus />
       </header>
-      {notice && (
-        <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-bad bg-panel p-3 text-sm">
-          <span>{notice}</span><Button onClick={() => setNotice(null)}>Dismiss</Button>
-        </div>
-      )}
-      <main><Screen /></main>
+      <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-8 lg:pt-8 lg:pb-12">
+        {notice && (
+          <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-bad bg-panel p-3 text-sm">
+            <span>{notice}</span><Button onClick={() => setNotice(null)}>Dismiss</Button>
+          </div>
+        )}
+        <main><Screen /></main>
+      </div>
     </div>
   );
 }

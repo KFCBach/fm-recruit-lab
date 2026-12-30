@@ -2,6 +2,7 @@ import { midpoint, NO_FILTER, UNKNOWN_ATTRIBUTE, type Candidate, type RatedPlaye
 import { useEffect, useState, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { slotLabels } from '../tactics';
+import { RangeBar, RangeLegend, Tile } from '../ui/charts';
 import { Button, Check, Notes, NumberField, PageTitle } from '../ui/controls';
 import { attributeName, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
@@ -13,14 +14,14 @@ function Filters(): ReactNode {
   const active = JSON.stringify(filter) !== JSON.stringify(NO_FILTER);
   return (
     <details className="panel mb-4" open={active || undefined}>
-      <summary className="min-h-10 cursor-pointer py-2 font-medium">Filters{active ? ' (on)' : ''}</summary>
+      <summary className="cursor-pointer py-2.5 font-medium">Filters{active ? ' (on)' : ''}</summary>
       <div className="mt-2 grid grid-cols-2 items-start gap-3 lg:grid-cols-4">
         <NumberField label="Oldest age" value={filter.maxAge} placeholder="Any" onChange={(maxAge) => setFilter({ ...filter, maxAge })} />
         <NumberField label={`Highest fee (${settings.currency})`} value={filter.maxFee} placeholder="Any" step={100000} onChange={(maxFee) => setFilter({ ...filter, maxFee })} />
         <NumberField label={`Highest weekly wage (${settings.currency})`} value={filter.maxWeeklyWage} placeholder="Any" step={500} onChange={(maxWeeklyWage) => setFilter({ ...filter, maxWeeklyWage })} />
         <NumberField label="Widest fit range" hint="Lower means more certain" value={filter.maxFitRange} placeholder="Any" max={100} onChange={(maxFitRange) => setFilter({ ...filter, maxFitRange })} />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-4">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <Check label="Free agents" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
         <Check label="Contract ending" checked={filter.contractEndingOnly} onChange={(contractEndingOnly) => setFilter({ ...filter, contractEndingOnly })} />
         <Check label="Interested in joining" checked={filter.interestedOnly} onChange={(interestedOnly) => setFilter({ ...filter, interestedOnly })} />
@@ -48,7 +49,7 @@ function Comparison({ report, candidate, starter }: { report: SlotReport; candid
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="data-table">
-        <thead><tr><th>Most important first</th><th className="!text-right">{candidate.player.name}</th><th className="!text-right">{starter?.player.name ?? 'Nobody'}</th><th className="!text-right">Change</th></tr></thead>
+        <thead><tr><th className="!whitespace-normal">Most important first</th><th className="!text-right !whitespace-normal">{candidate.player.name}</th><th className="!text-right !whitespace-normal">{starter?.player.name ?? 'Nobody'}</th><th className="!text-right">Change</th></tr></thead>
         <tbody>
           {totals.map(([label, a, b]) => (
             <tr key={label}><td className="font-medium !whitespace-normal">{label}</td><td className="text-right">{fit(a)}</td><td className="text-right">{b === undefined ? '-' : fit(b)}</td>{change(a - (b ?? 0))}</tr>
@@ -88,14 +89,15 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
     <li className="panel">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-xl"><span className="text-muted">{rank}.</span> {player.name}</h3>
+          <h3 className="text-lg"><span className="text-muted">{rank}.</span> {player.name}</h3>
           <p className="text-sm text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}, {clubText(player)}</p>
           {player.interest && <p className="text-sm text-muted">Interest in joining: {player.interest}</p>}
           {flags.includes('contractEnding') && <p className="text-sm font-medium text-good">Contract ends {dateText(player.contractExpiry!)}</p>}
         </div>
-        <p className="text-right text-xs text-muted">Score<strong className="block text-xl text-ink">{fit(candidate.score)}</strong></p>
+        <p className="text-right text-xs text-muted">Score<strong className="block text-2xl text-ink">{fit(candidate.score)}</strong></p>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+      <div className="mt-3"><RangeBar {...f} starter={report.depth.starter?.fit.mid} target={report.need.target} /></div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
         <Stat label="Fit (range)">{fit(f.mid)} <span className="font-normal text-muted">({fit(f.low)}-{fit(f.high)})</span></Stat>
         <Stat label={starts ? 'XI change' : 'Better than cover by'}>{signed(starts ? candidate.deltaXI : candidate.depthGain)}</Stat>
         <Stat label="Value">{feeText(player)}</Stat>
@@ -113,7 +115,7 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
 function CandidateList({ title, empty, items, report }: { title: string; empty: string; items: Candidate[]; report: SlotReport }): ReactNode {
   return (
     <section aria-label={title}>
-      <h2 className="mb-3 text-2xl">{title}</h2>
+      <h2 className="mb-3 text-xl">{title} <span className="font-normal text-muted">{items.length}</span></h2>
       {items.length === 0 ? <p className="text-muted">{empty}</p>
         : <ol className="space-y-3">{items.map((c, i) => <CandidateCard key={`${report.slot.id}/${c.player.uid}`} report={report} candidate={c} rank={i + 1} />)}</ol>}
     </section>
@@ -132,6 +134,7 @@ export function RecruitScreen(): ReactNode {
   const labels = slotLabels(tactic);
   const report = analysis.slots.find((s) => s.slot.id === chosen) ?? analysis.slots.find((s) => s.slot.id === analysis.needRanking[0])!;
   const starter = report.depth.starter;
+  const current = starter?.fit.mid ?? 0;
   const noBudget = settings.budget.transfer === null && settings.budget.weeklyWage === null;
   return (
     <>
@@ -140,17 +143,23 @@ export function RecruitScreen(): ReactNode {
         ...(!datasets.league && !datasets.shortlist ? ['Import a league or shortlist file to get candidates.'] : []),
         ...(noBudget ? ['No budget is set, so price does not affect scores. You can add one in Settings.'] : []),
       ]} />
-      <nav aria-label="Slots" className="mb-4 flex gap-2 overflow-x-auto pb-2">
+      <nav aria-label="Slots" className="mb-4 flex gap-2 overflow-x-auto pb-2 lg:flex-wrap">
         {analysis.needRanking.map((id) => (
           <a key={id} href={`#recruit/${id}`} aria-current={id === report.slot.id ? 'true' : undefined}
-            className="flex min-h-11 shrink-0 items-center rounded-md border border-line bg-panel px-3 text-sm font-medium aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-on-accent">{labels[id]}</a>
+            className="flex min-h-11 shrink-0 items-center rounded-lg border border-line bg-panel px-4 text-sm font-medium transition-colors not-aria-[current=true]:hover:bg-sunken aria-[current=true]:border-accent aria-[current=true]:bg-accent aria-[current=true]:text-on-accent">{labels[id]}</a>
         ))}
       </nav>
       <p className="mb-4 text-sm">
-        <strong>{labels[report.slot.id]}</strong>: {settings.mode === 'moneyball' ? 'rated on match stats, not on roles.' : `${report.slot.ipRole.name} in possession, ${report.slot.oopRole.name} out of possession.`}{' '}
-        {starter ? `${starter.player.name} starts now with a fit of ${fit(starter.fit.mid)}` : 'Nobody starts here now'}. The target is {fit(report.need.target)}.
+        <strong>{labels[report.slot.id]}</strong>: {settings.mode === 'moneyball' ? 'rated on match stats, not on roles.' : `${report.slot.ipRole.name} in possession, ${report.slot.oopRole.name} out of possession.`}
       </p>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Tile label="Starter fit" value={fit(current)}>{starter?.player.name ?? 'Nobody starts here'}</Tile>
+        <Tile label="Target fit" value={fit(report.need.target)}>{report.baselineSource === 'league' ? 'From your league file' : 'From your own squad'}</Tile>
+        <Tile label="Gap to target" value={signed(current - report.need.target)}>{current >= report.need.target ? 'Already on target' : 'Below target'}</Tile>
+        <Tile label="Need score" value={fit(report.need.total)}>Rank {analysis.needRanking.indexOf(report.slot.id) + 1} of {analysis.slots.length}</Tile>
+      </div>
       <Filters />
+      <RangeLegend />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <CandidateList title="Would start" report={report} items={report.candidates.starters} empty="Nobody in your files would improve the XI here with these filters." />
         <CandidateList title="Better cover" report={report} items={report.candidates.depth} empty="Nobody else would improve on your current backup." />

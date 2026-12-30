@@ -29,4 +29,5 @@ export const FLAG_TEXT: Record<Exclude<CandidateFlag, 'freeAgent' | 'contractEnd
 export type Level = 'good' | 'warn' | 'bad';
 export const gapLevel = (value: number, target: number): Level =>
   (value >= target ? 'good' : value >= target - 5 ? 'warn' : 'bad');
+export const LEVEL_FILL: Record<Level, string> = { good: 'bg-good', warn: 'bg-warn', bad: 'bg-bad' };
 export const LEVEL_TEXT: Record<Level, string> = { good: 'text-good', warn: 'text-warn', bad: 'text-bad' };

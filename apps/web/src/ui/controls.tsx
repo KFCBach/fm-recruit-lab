@@ -8,7 +8,7 @@ export function Button({ variant = 'plain', className = '', ...props }: ButtonPr
     : 'border-line bg-panel text-ink hover:bg-sunken';
   return (
     <button type="button" {...props}
-      className={`min-h-11 rounded-md border px-3 text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ${look} ${className}`} />
+      className={`min-h-11 rounded-lg border px-4 transition-colors text-sm font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ${look} ${className}`} />
   );
 }
 
@@ -68,7 +68,7 @@ export function NumberField({ label, hint, value, min = 0, max = Infinity, step 
 
 export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (on: boolean) => void }): ReactNode {
   return (
-    <label className="flex min-h-11 items-center gap-2 text-sm">
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium has-checked:border-accent has-checked:bg-accent/10">
       <input type="checkbox" className="size-5" checked={checked} onChange={(e) => onChange(e.target.checked)} />{label}
     </label>
   );
@@ -94,13 +94,13 @@ export function CopyButton({ text, label }: { text: string; label: string }): Re
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }): ReactNode {
   return (
-    <div className="mt-2 mb-5">
-      <h1 className="text-3xl">{title}</h1>
+    <div className="mb-6">
+      <h1 className="text-2xl sm:text-3xl">{title}</h1>
       {children && <p className="mt-1 max-w-prose text-muted">{children}</p>}
     </div>
   );
 }
 
 export const Notes = ({ items }: { items: readonly string[] }): ReactNode => items.length === 0 ? null : (
-  <ul className="mb-4 space-y-1 border-l-4 border-warn pl-3 text-sm">{items.map((w) => <li key={w}>{w}</li>)}</ul>
+  <ul className="mb-4 space-y-1 rounded-lg border border-warn/60 bg-panel px-4 py-3 text-sm">{items.map((w) => <li key={w}>{w}</li>)}</ul>
 );

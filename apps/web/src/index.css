@@ -2,7 +2,6 @@
 
 @theme {
   --font-sans: 'Barlow', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
   --color-page: var(--page);
   --color-panel: var(--panel);
   --color-sunken: var(--sunken);
@@ -15,29 +14,38 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-pitch: var(--pitch);
+  --color-side: var(--side);
+  --color-part-1: var(--part-1);
+  --color-part-2: var(--part-2);
+  --color-part-3: var(--part-3);
+  --color-part-4: var(--part-4);
 }
 
 :root {
   color-scheme: light dark;
-  --page: #eef2f0; --panel: #ffffff; --sunken: #e5ebe8; --ink: #13201a; --muted: #52635a; --line: #ccd7d1;
-  --accent: #175c3c; --on-accent: #ffffff; --good: #1a7a45; --warn: #8f5a00; --bad: #b3261e; --pitch: #1d6b45;
+  --page: #f4f6f9; --panel: #ffffff; --sunken: #eaeef4; --ink: #111a2b; --muted: #566176; --line: #dce2eb;
+  --accent: #2457e6; --on-accent: #ffffff; --good: #147a4a; --warn: #8a5600; --bad: #c0282d;
+  --side: #0f1a30; --pitch: #14233f; --part-1: #257de0; --part-2: #f47230; --part-3: #00b894; --part-4: #f2a600;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0e1512; --panel: #17211c; --sunken: #202c26; --ink: #e7efea; --muted: #9db0a5; --line: #31413a;
-    --accent: #6fcf97; --on-accent: #0c1a12; --good: #6fcf97; --warn: #f0b849; --bad: #ff8a80; --pitch: #17543a;
+    --page: #0c111a; --panel: #151b27; --sunken: #212a39; --ink: #e8edf5; --muted: #9aa6ba; --line: #2a3547;
+    --accent: #86a8ff; --on-accent: #0b1020; --good: #4cc38a; --warn: #f0b849; --bad: #ff8078;
+    --side: #090d15; --pitch: #1a2942; --part-1: #338ced; --part-2: #e76624; --part-3: #00a888; --part-4: #d28e05;
   }
 }
 
 body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input[type='range'], input[type='checkbox'] { accent-color: var(--accent); }
 
 @layer components {
-  .field { @apply min-h-11 w-full rounded-md border border-line bg-panel px-3 py-2 text-base sm:text-sm; }
-  .panel { @apply rounded-lg border border-line bg-panel p-4; }
+  .field { @apply min-h-11 w-full rounded-lg border border-line bg-panel px-3 py-2 text-base sm:text-sm; }
+  .panel { @apply rounded-xl border border-line bg-panel p-4 sm:p-5; }
+  details.panel > summary { @apply -my-2; }
   .data-table { @apply w-full text-sm; }
-  .data-table th { @apply px-2 py-2 text-left font-medium whitespace-nowrap text-muted; }
-  .data-table td { @apply border-t border-line px-2 py-2 whitespace-nowrap; }
+  .data-table th { @apply px-2 py-2.5 sm:px-3 text-left text-xs font-medium whitespace-nowrap text-muted; }
+  .data-table td { @apply border-t border-line px-2 py-2.5 sm:px-3 whitespace-nowrap; }
+  .data-table tbody tr { @apply hover:bg-sunken/50; }
 }

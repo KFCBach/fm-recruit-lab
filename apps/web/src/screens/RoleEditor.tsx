@@ -54,7 +54,7 @@ export function RoleEditor({ role, onSaved, onClose }: { role: Role; onSaved: (i
       </fieldset>
       {GROUPS.map((group) => (
         <details key={group} open={ATTRIBUTES.some((a) => a.group === group && (role.weights[a.id] ?? 0) > 0)} className="mt-3">
-          <summary className="min-h-10 cursor-pointer py-2 font-medium">{group}</summary>
+          <summary className="cursor-pointer py-2.5 font-medium">{group}</summary>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {ATTRIBUTES.filter((a) => a.group === group).map((a) => (
               <NumberField key={a.id} label={a.name} value={draft.weights[a.id] ?? 0} max={100} step={0.5} onChange={(v) => setWeight(a.id, v)} />

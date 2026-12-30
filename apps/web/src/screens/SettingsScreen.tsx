@@ -62,7 +62,7 @@ function RelatedPositions({ config, onChange }: { config: EngineConfig; onChange
   const outfield = SLOTS.filter((s) => s !== 'GK');
   return (
     <details className="panel">
-      <summary className="min-h-10 cursor-pointer py-2 font-medium">Related positions</summary>
+      <summary className="cursor-pointer py-2.5 font-medium">Related positions</summary>
       <p className="mb-2 text-sm text-muted">Each row is a slot in your tactic. Mark the positions whose players can fill it for the small penalty.</p>
       <div className="overflow-x-auto">
         <table className="data-table">
@@ -89,7 +89,7 @@ function ConfigEditor(): ReactNode {
   return (
     <section className="mt-8" aria-label="Scoring constants">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-2xl">Scoring constants</h2>
+        <h2 className="text-xl">Scoring constants</h2>
         <Button onClick={() => { if (window.confirm('Restore every scoring constant to its default?')) setConfig(DEFAULT_CONFIG); }}>Restore defaults</Button>
       </div>
       <p className="mb-4 max-w-prose text-sm text-muted">All penalties are in fit points, on the same 0-100 scale as player fit.</p>
@@ -99,7 +99,7 @@ function ConfigEditor(): ReactNode {
             onChange={(n) => { if (n !== null) setConfig({ ...config, candidates: { ...config.candidates, topN: wholeNumber(n, 100) } }); }} />
           <NumberField label="Attributes in the ideal profile" value={config.profile.size} min={1} max={20}
             onChange={(n) => { if (n !== null) setConfig({ ...config, profile: { size: wholeNumber(n, 20) } }); }} />
-          <div>
+          <div className="space-y-3">
             <Check label="Compare with likely starters only" checked={poolPerClub !== null}
               onChange={(on) => setConfig({ ...config, baseline: { ...config.baseline, poolPerClub: on ? DEFAULT_CONFIG.baseline.poolPerClub : null } })} />
             {poolPerClub !== null && <NumberField label="Best players per club and slot" value={poolPerClub} min={1} max={30}
@@ -108,7 +108,7 @@ function ConfigEditor(): ReactNode {
         </div>
         {SECTIONS.map(({ title, items }) => (
           <details key={title} className="panel">
-            <summary className="min-h-10 cursor-pointer py-2 font-medium">{title}</summary>
+            <summary className="cursor-pointer py-2.5 font-medium">{title}</summary>
             <div className="mt-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((f) => <NumberField key={f.label} label={f.label} hint={f.hint} value={f.get(config)} min={f.min} max={f.max} step={f.step}
                 onChange={(n) => { if (n !== null) setConfig(f.set(config, n)); }} />)}

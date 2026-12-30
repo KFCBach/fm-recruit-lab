@@ -52,7 +52,7 @@ function TacticBar(): ReactNode {
       <div className="mt-3 flex flex-wrap gap-2">
         <Button onClick={() => saveTactic(copyTactic(tactic, `${tactic.name} copy`))}>Duplicate</Button>
         <Button onClick={() => download(tactic.name, exportTactic(tactic, customRoles))}>Export JSON</Button>
-        <label className="flex min-h-11 cursor-pointer items-center rounded-md border border-line bg-panel px-3 text-sm font-medium focus-within:outline-2 focus-within:outline-accent hover:bg-sunken">
+        <label className="flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-panel px-4 text-sm font-medium transition-colors focus-within:outline-2 focus-within:outline-accent hover:bg-sunken">
           Import JSON
           <input type="file" accept=".json,application/json" className="sr-only"
             onChange={(e) => { const file = e.target.files?.[0]; if (file) void openFile(file); e.target.value = ''; }} />
@@ -118,7 +118,7 @@ export function TacticScreen(): ReactNode {
       <PageTitle title="Tactic">Tap a player to set the position and role in each phase. Changes save as you go.</PageTitle>
       <TacticBar />
       <Notes items={[...tacticProblems, ...(settings.mode === 'moneyball' ? ['Moneyball is on: only positions count. Roles, weights and style are ignored.'] : [])]} />
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div>
           <PhaseToggle phase={phase} onChange={setPhase} />
           <Pitch tactic={tactic} phase={phase} selected={slot.id} onSelect={setSelected}
