@@ -15,7 +15,6 @@
     {"id": "possWon90", "name": "Possession won per 90", "headers": ["Poss Won/90"]},
     {"id": "interceptions90", "name": "Interceptions per 90", "headers": ["Int/90"]},
     {"id": "tacklePct", "name": "Tackle success %", "headers": ["Tck R"]},
-    {"id": "tackles90", "name": "Tackles per 90", "headers": ["Tck/90"]},
     {"id": "pressures90", "name": "Pressures completed per 90", "headers": ["Pres C/90"]},
     {"id": "headerPct", "name": "Headers won %", "headers": ["Hdr %"]},
     {"id": "headers90", "name": "Headers won per 90", "headers": ["Hdrs W/90"]},

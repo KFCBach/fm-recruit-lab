@@ -63,7 +63,7 @@ const PER_90 = {
   'NP-xG/90': [0.3, 'finishing,offTheBall,composure', 2.2], 'Goals per 90 minutes': [0.3, 'finishing,composure', 2.2], 'ShT/90': [0.9, 'finishing,offTheBall', 1.8], 'Conv %': [14, 'finishing,composure', 1],
   'xA/90': [0.15, 'vision,passing,crossing', 1.8], 'Ch C/90': [1.2, 'vision,passing,technique', 1.6], 'OP-KP/90': [1.1, 'vision,passing,crossing', 1.5], 'Pr passes/90': [4, 'passing,vision,technique', 1.2], 'Pas %': [80, 'passing,composure,technique', 0.15],
   'Drb/90': [1.5, 'dribbling,pace,agility', 2], 'OP-Crs C/90': [0.7, 'crossing,pace', 1.8], 'Poss Won/90': [6, 'tackling,anticipation,workRate', 0.9], 'Int/90': [2, 'anticipation,positioning,marking', 1.2], 'Tck R': [70, 'tackling,decisions', 0.3],
-  'Tck/90': [1.8, 'tackling,aggression,workRate', 1.2], 'Pres C/90': [3, 'workRate,stamina,aggression', 1], 'Hdr %': [52, 'heading,jumpingReach,strength', 0.8], 'Hdrs W/90': [2.5, 'heading,jumpingReach,strength', 1.6], 'Clr/90': [1.5, 'marking,heading,positioning', 1.5], 'Blk/90': [0.7, 'bravery,positioning,marking', 1.2],
+  'Pres C/90': [3, 'workRate,stamina,aggression', 1], 'Hdr %': [52, 'heading,jumpingReach,strength', 0.8], 'Hdrs W/90': [2.5, 'heading,jumpingReach,strength', 1.6], 'Clr/90': [1.5, 'marking,heading,positioning', 1.5], 'Blk/90': [0.7, 'bravery,positioning,marking', 1.2],
 };
 const KEEPER = { 'xGP/90': [0, 'reflexes,handling,positioning', 0], 'Sv %': [68, 'reflexes,handling', 0.25], 'Cln/90': [0.28, 'reflexes,commandOfArea', 0.8] };
 function makeStats({ uid, club, position, attrs }) {
