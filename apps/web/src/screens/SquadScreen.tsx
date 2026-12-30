@@ -1,11 +1,11 @@
 import { ATTRIBUTES, STATS } from '@fmrl/data';
-import { profileText, type Analysis, type Phase, type SlotReport } from '@fmrl/engine';
+import { midpoint, profileText, type Analysis, type Phase, type RatedPlayer, type SlotReport } from '@fmrl/engine';
 import { useState, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { slotLabels } from '../tactics';
 import { FitBar, SplitBar, Tile, type Part } from '../ui/charts';
 import { CopyButton, Notes, PageTitle } from '../ui/controls';
-import { attributeName, fit, gapLevel, LEVEL_TEXT, signed } from '../ui/format';
+import { attributeName, fit, gapLevel, LEVEL_TEXT, signed, statId } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 import { PhaseToggle, Pitch } from '../ui/Pitch';
 
@@ -48,27 +48,75 @@ function NeedRow({ report, label, rank, max }: { report: SlotReport; label: stri
   );
 }
 
-function DepthChart({ slots, labels }: { slots: SlotReport[]; labels: Record<string, string> }): ReactNode {
+/** Up to two attributes that most separate a player from the starter, each way, weighted by what the slot needs. */
+function differences({ slot, depth }: SlotReport, option: RatedPlayer): { better: string[]; worse: string[] } {
+  const gaps = slot.combined.flatMap(([id, share]) => {
+    const [mine, theirs] = [option.player.attributes[id], depth.starter?.player.attributes[id]];
+    return mine?.known && theirs?.known ? [{ name: attributeName(statId(id) ?? id), gain: share * (midpoint(mine) - midpoint(theirs)) }] : [];
+  }).sort((a, b) => b.gain - a.gain);
+  return {
+    better: gaps.filter((g) => g.gain > 0).slice(0, 2).map((g) => g.name),
+    worse: gaps.filter((g) => g.gain < 0).slice(-2).reverse().map((g) => g.name),
+  };
+}
+
+function OptionCard({ report, option, startsAt }: { report: SlotReport; option: RatedPlayer; startsAt?: string }): ReactNode {
+  const { player, fit: f } = option;
+  const starter = report.depth.starter;
+  const { better, worse } = differences(report, option);
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-panel">
-      <table className="data-table">
-        <thead><tr>{['Slot', 'Starter', 'Fit against target', 'Fit', 'Target', 'Gap', 'Cover'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>
-          {slots.map(({ slot, depth, need }) => {
-            const value = depth.starter?.fit.mid ?? 0;
-            return (
-              <tr key={slot.id}>
-                <td className="font-medium">{labels[slot.id]}</td>
-                <td>{depth.starter ? `${depth.starter.player.name}, ${depth.starter.player.age ?? '?'}` : 'Nobody'}</td>
-                <td><FitBar value={value} target={need.target} className="w-40 xl:w-56" /></td>
-                <td className="font-semibold">{fit(value)}</td><td>{fit(need.target)}</td>
-                <td className={`font-semibold ${LEVEL_TEXT[gapLevel(value, need.target)]}`}>{signed(value - need.target)}</td>
-                <td className="text-muted">{depth.backups.map((b) => `${b.player.name} ${fit(b.fit.mid)}`).join(', ') || 'None'}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <li className="rounded-lg border border-line bg-panel p-3 text-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base">{player.name}</h3>
+          <p className="text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}</p>
+          <p className={`font-medium ${startsAt ? 'text-accent' : 'text-muted'}`}>{startsAt ? `Starts at ${startsAt}` : 'Not in the XI'}</p>
+        </div>
+        <p className="text-right"><strong className="text-xl">{fit(f.mid)}</strong>{starter && <span className="block text-xs text-muted">{signed(f.mid - starter.fit.mid)} vs starter</span>}</p>
+      </div>
+      <FitBar value={f.mid} target={report.need.target} className="my-3" />
+      {better.length > 0 && <p><span className="text-muted">Better at</span> {better.join(', ')}</p>}
+      {worse.length > 0 && <p><span className="text-muted">Worse at</span> {worse.join(', ')}</p>}
+    </li>
+  );
+}
+
+function DepthChart({ slots, labels }: { slots: SlotReport[]; labels: Record<string, string> }): ReactNode {
+  const { settings: { config: { position } } } = useApp();
+  const startsAt = new Map(slots.flatMap((s) => (s.depth.starter ? [[s.depth.starter.player.uid, labels[s.slot.id]!] as const] : [])));
+  return (
+    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-panel">
+      {slots.map((report) => {
+        const { slot, depth, need } = report;
+        const value = depth.starter?.fit.mid ?? 0;
+        return (
+          <details key={slot.id} className="group">
+            <summary className="grid cursor-pointer list-none grid-cols-[3rem_minmax(0,1fr)_auto_3rem_1rem] items-center gap-x-3 gap-y-2 px-4 py-3 text-sm hover:bg-sunken/50 lg:grid-cols-[4rem_14rem_minmax(0,1fr)_7rem_4rem_1rem] lg:gap-x-6 [&::-webkit-details-marker]:hidden">
+              <span className="font-semibold">{labels[slot.id]}</span>
+              <span>{depth.starter ? `${depth.starter.player.name}, ${depth.starter.player.age ?? '?'}` : 'Nobody'}</span>
+              <FitBar value={value} target={need.target} className="order-last col-span-full lg:order-none lg:col-span-1" />
+              <span className="text-right"><strong className="font-semibold">{fit(value)}</strong> / {fit(need.target)}</span>
+              <span className={`text-right font-semibold ${LEVEL_TEXT[gapLevel(value, need.target)]}`}>{signed(value - need.target)}</span>
+              <span aria-hidden className="size-2 -translate-y-0.5 rotate-45 justify-self-center border-r-2 border-b-2 border-muted transition-transform group-open:translate-y-0.5 group-open:-rotate-135 motion-reduce:transition-none" />
+            </summary>
+            <div className="border-t border-line bg-page px-4 py-4">
+              <p className="mb-2 text-sm font-medium">Best alternatives</p>
+              {depth.options.length === 0 ? <p className="text-sm text-muted">Nobody else in your squad plays here or in a related position.</p>
+                : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">{depth.options.map((o) => <OptionCard key={o.player.uid} report={report} option={o} startsAt={startsAt.get(o.player.uid)} />)}</ul>}
+              {depth.fringe.length > 0 && (
+                <>
+                  <p className="mt-4 mb-1 text-xs font-medium text-muted">Could fill in at a push</p>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                    {depth.fringe.map(({ player, fit: f }) => (
+                      <li key={player.uid}>{player.name} <strong className="font-semibold text-ink">{fit(f.mid)}</strong>{f.penalty > Math.max(position.natural, position.related) && ', out of position'}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </details>
+        );
+      })}
     </div>
   );
 }
@@ -124,7 +172,8 @@ export function SquadScreen(): ReactNode {
           </ol>
         </section>
       </div>
-      <h2 className="mt-8 mb-3 text-xl">Depth chart</h2>
+      <h2 className="mt-8 text-xl">Depth chart</h2>
+      <p className="mt-1 mb-3 text-sm text-muted">Each row shows the starter with fit / target and the gap. Open a position to see who else in your squad can play there.</p>
       <DepthChart slots={analysis.slots} labels={labels} />
     </>
   );

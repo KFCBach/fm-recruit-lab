@@ -30,6 +30,8 @@ using the player's best position.
 
 **Best XI.** Hungarian algorithm on a slots x players matrix of middle slot fits, maximising the sum.
 Backups are the best non-starters for each slot, so one player may cover several slots.
+Options are the best 3 others whose position penalty is no more than `related`, and may start in another slot.
+The fringe list is the next best 5, weaker or out of position. Neither list affects any score.
 
 **Need.** `max(0, target - starter) + 0.3 * max(0, target - backup) + age + contract`
 - age: 3 points from 31, plus 1 per further year

@@ -128,7 +128,7 @@ describe('need', () => {
     expect(slotNeed(depth, 60, null, n)).toMatchObject({ starterGap: 10, backupGap: 18, ageRisk: 3, contractRisk: 0, total: 31 });
   });
   it('counts an empty slot in full', () =>
-    expect(slotNeed({ slotId: 'x', starter: null, backups: [] }, 50, null, n).total).toBe(65));
+    expect(slotNeed({ slotId: 'x', starter: null, backups: [], options: [], fringe: [] }, 50, null, n).total).toBe(65));
 });
 
 describe('idealProfile', () => {

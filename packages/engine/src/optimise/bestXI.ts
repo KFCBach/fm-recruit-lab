@@ -10,6 +10,10 @@ export interface SlotDepth {
   starter: RatedPlayer | null;
   /** Best non-starters, best first. One player may cover several slots. */
   backups: RatedPlayer[];
+  /** Best others who play here or in a related position, including starters from other slots. */
+  options: RatedPlayer[];
+  /** The next best after `options`: weaker, or out of position. */
+  fringe: RatedPlayer[];
 }
 
 export interface SquadPlan {
@@ -26,7 +30,7 @@ export const fitMatrix = (
 ): SlotFit[][] => slots.map((slot) => players.map((p) => slotFit(p, slot, config)));
 
 export function planSquad(
-  slots: readonly CompiledSlot[], squad: readonly Player[], config: EngineConfig, depth = 3,
+  slots: readonly CompiledSlot[], squad: readonly Player[], config: EngineConfig, depth = 3, fringe = 5,
 ): SquadPlan {
   const fits = fitMatrix(slots, squad, config);
   const values = fits.map((row) => row.map((f) => f.mid));
@@ -39,14 +43,16 @@ export function planSquad(
     strengthWithout: values.map((_, skip) => maxValueAssignment(values.filter((__, i) => i !== skip)).total),
     slots: slots.map((slot, s) => {
       const starter = best.columns[s] ?? null;
+      const others = squad.map((_, p) => p).filter((p) => p !== starter && fits[s]![p]!.mid > 0)
+        .sort((a, b) => fits[s]![b]!.mid - fits[s]![a]!.mid);
+      const suited = others.filter((p) => fits[s]![p]!.penalty <= Math.max(config.position.natural, config.position.related));
+      const options = suited.slice(0, depth);
       return {
         slotId: slot.id,
         starter: starter === null ? null : rated(s, starter),
-        backups: squad.map((_, p) => p)
-          .filter((p) => !starters.has(p) && fits[s]![p]!.mid > 0)
-          .sort((a, b) => fits[s]![b]!.mid - fits[s]![a]!.mid)
-          .slice(0, depth)
-          .map((p) => rated(s, p)),
+        backups: others.filter((p) => !starters.has(p)).slice(0, depth).map((p) => rated(s, p)),
+        options: options.map((p) => rated(s, p)),
+        fringe: others.filter((p) => !options.includes(p)).slice(0, fringe).map((p) => rated(s, p)),
       };
     }),
   };

@@ -53,6 +53,18 @@ describe('planSquad', () => {
     expect(new Set(starters).size).toBe(4);
     for (const b of plan.slots.flatMap((s) => s.backups)) expect(starters).not.toContain(b.player.uid);
   });
+  it('offers versatile starters from other slots, and keeps misfits in the fringe list', () => {
+    const all = (n: number) => ({ a: exact(n), b: exact(n), c: exact(n) });
+    const squad = [player('dc1', ['DC'], all(15)), player('dc2', ['DC'], all(14)), player('both', ['DM', 'DC'], all(18)),
+      player('st', ['ST'], all(16)), player('dc3', ['DC'], all(10)), player('dc4', ['DC'], all(9)), player('gk', ['GK'], all(20))];
+    const ids = (list: { player: { uid: string } }[]) => list.map((r) => r.player.uid);
+    const plan = planSquad(slots, squad, DEFAULT_CONFIG);
+    expect(plan.slots[2]!.starter!.player.uid).toBe('both');
+    const [first, second] = [plan.slots[0]!, plan.slots[1]!];
+    expect(ids(first.options)).toEqual(['both', second.starter!.player.uid, 'dc3']);
+    expect(ids(first.fringe)).toEqual(['st', 'dc4']);
+    expect(ids(first.backups)).toEqual(['dc3', 'dc4']);
+  });
   it('sorts backups best first', () => {
     for (const s of plan.slots) {
       const fits = s.backups.map((b) => b.fit.mid);
