@@ -118,6 +118,7 @@ const shortColumns = {
     .map((a) => [a.id === 'positioning' ? 'Positioning' : a.short, (p, f) => attributeText(p.attrs[a.id], f)])),
   ...statColumns, Morale: () => 'Good', Age: BASE_COLUMNS.Age, Club: BASE_COLUMNS.Club, UID: BASE_COLUMNS['Unique ID'],
   'Transfer Value': BASE_COLUMNS['Transfer Value'], Wage: BASE_COLUMNS.Wage,
+  "Player's Interest": (p) => ['', 'Very Interested', 'Doubtful', 'Interested', 'Extremely Uninterested'][Number(p.uid) % 5],
 };
 shortColumns.Pos = BASE_COLUMNS.Position;
 

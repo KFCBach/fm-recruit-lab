@@ -113,6 +113,10 @@ describe('parseExport', () => {
   });
   it('does not read "Pas %" as Passing', () =>
     expect(parse('Name,UID,Pas %\nA,1,12').report.missingAttributes).toContain('Passing'));
+  it("reads Player's Interest and does not report it missing", () => {
+    expect(parse("Name,UID,Player's Interest\nA,1,Very Interested\nB,2,").players.map((p) => p.interest)).toEqual(['Very Interested', null]);
+    expect(parse('Name,UID\nA,1').report.missingFields).not.toContain("Player's Interest");
+  });
   it('reads contract dates when the loan Expires column comes first, and warns when none are readable', () => {
     const { players, report } = parse('Player,Unique ID,Expires,Expires\nA,1,N/A,30/6/2027\nB,2,31/5/2027,30/6/2028');
     expect(players.map((p) => p.contractExpiry)).toEqual(['2027-06-30', '2028-06-30']);

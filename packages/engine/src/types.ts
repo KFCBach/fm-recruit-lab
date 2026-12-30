@@ -57,6 +57,8 @@ export interface Player {
   wage: Money;
   /** ISO date, yyyy-mm-dd. */
   contractExpiry: string | null;
+  /** FM's wording, such as "Very Interested". Missing on files imported before it was read. */
+  interest?: string | null;
   averageRating: number | null;
   attributes: Record<AttributeId, AttributeValue>;
   /** Match stats by stat id. Missing on players saved by versions before Moneyball mode. */

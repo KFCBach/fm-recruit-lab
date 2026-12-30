@@ -50,6 +50,7 @@ Values are rounded down, then raised one at a time until the target is met again
 - `cost`, for transfer value and weekly wage each: `3 * min(1, price / budget) + 20 * max(0, price / budget - 1)`,
   using the middle of a price range. Not for Sale adds 5, an unknown price adds 2. The total is capped at 30.
   Free agents have no fee, and a missing wage costs them nothing.
+- *Interested in joining* keeps only players FM lists as interested. Blank counts as not interested, and the score ignores it.
 - `contractEnding` is set when the deal ends within `contractMonths` of the in-game date. It does not change the score.
 - `scoutFurther` is set when the fit range is wider than 15 or under 75% of the weight is scouted.
 

@@ -128,6 +128,7 @@ function readPlayer(
     transferValue: parseMoney(cell('transferValue')),
     wage,
     contractExpiry: parseDate(cell('contractExpiry'), dateOrder),
+    interest: textOrNull(cell('interest')),
     averageRating: numberOrNull(cell('averageRating')),
     attributes: readAttributes(row, map, defs, onBad),
     stats: readStats(row, map),
@@ -182,7 +183,8 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
       format, delimiter, rowCount: body.length,
       missingAttributes: options.attributes.filter((a) => map.attributes[a.id] === undefined).map((a) => a.name),
       missingFields: (Object.keys(FIELD_ALIASES) as FieldId[])
-        .filter((f) => map.fields[f] === undefined).map((f) => FIELD_LABELS[f]),
+        // FM27 offers interest only on shortlists, so its absence is normal.
+        .filter((f) => f !== 'interest' && map.fields[f] === undefined).map((f) => FIELD_LABELS[f]),
       missingStats: (options.stats ?? []).filter((d) => map.stats[d.id] === undefined).map((d) => d.headers[0]!),
       unusedHeaders: map.unusedHeaders,
       warnings: describeProblems(map, parsed, players.length, body.length, bad, expiryCells),

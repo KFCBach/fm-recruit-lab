@@ -2,7 +2,7 @@ import type { AttributeDef, StatDef } from '../types';
 
 export type FieldId =
   | 'uid' | 'name' | 'age' | 'club' | 'division' | 'nationality' | 'positions'
-  | 'transferValue' | 'wage' | 'contractExpiry' | 'averageRating';
+  | 'transferValue' | 'wage' | 'contractExpiry' | 'averageRating' | 'interest';
 
 /** Earlier aliases win when a file has several matching columns. */
 export const FIELD_ALIASES: Record<FieldId, readonly string[]> = {
@@ -17,12 +17,13 @@ export const FIELD_ALIASES: Record<FieldId, readonly string[]> = {
   wage: ['Wage', 'Salary', 'Wages'],
   contractExpiry: ['Expires', 'Contract Expiry Date', 'Contract Expiry', 'Contract Expires', 'Contract End'],
   averageRating: ['Rating', 'Average Rating', 'Av Rat', 'Avg Rating', 'Average Rating Club'],
+  interest: ["Player's Interest"],
 };
 
 export const FIELD_LABELS: Record<FieldId, string> = {
   uid: 'Unique ID', name: 'Player', age: 'Age', club: 'Club', division: 'Division',
   nationality: 'Nation', positions: 'Position', transferValue: 'Transfer Value', wage: 'Wage',
-  contractExpiry: 'Expires', averageRating: 'Rating',
+  contractExpiry: 'Expires', averageRating: 'Rating', interest: "Player's Interest",
 };
 
 /** Case, spaces and dashes are ignored. "%" and "/" are kept: "Pas %" is not "Pas". */

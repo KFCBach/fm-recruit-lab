@@ -23,9 +23,10 @@ function Filters(): ReactNode {
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <Check label="Free agents" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
         <Check label="Contract ending" checked={filter.contractEndingOnly} onChange={(contractEndingOnly) => setFilter({ ...filter, contractEndingOnly })} />
+        <Check label="Interested in joining" checked={filter.interestedOnly} onChange={(interestedOnly) => setFilter({ ...filter, interestedOnly })} />
         <Button disabled={!active} onClick={() => setFilter(NO_FILTER)}>Clear filters</Button>
       </div>
-      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list. Contract ending means within {settings.config.need.contractMonths} months{settings.gameDate ? '' : ', and needs your in-game date in Settings'}. It also needs the Expires column in your export.</p>
+      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list. Contract ending means within {settings.config.need.contractMonths} months{settings.gameDate ? '' : ', and needs your in-game date in Settings'}. It also needs the Expires column in your export. Interested in joining hides players whose interest is blank, and needs the Player&apos;s Interest column, which FM27 has on shortlists.</p>
     </details>
   );
 }
@@ -89,6 +90,7 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
         <div>
           <h3 className="text-xl"><span className="text-muted">{rank}.</span> {player.name}</h3>
           <p className="text-sm text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}, {clubText(player)}</p>
+          {player.interest && <p className="text-sm text-muted">Interest in joining: {player.interest}</p>}
           {flags.includes('contractEnding') && <p className="text-sm font-medium text-good">Contract ends {dateText(player.contractExpiry!)}</p>}
         </div>
         <p className="text-right text-xs text-muted">Score<strong className="block text-xl text-ink">{fit(candidate.score)}</strong></p>

@@ -202,6 +202,15 @@ describe('candidates', () => {
     expect(passesFilter({ ...priced('€9M', ''), freeAgent: true }, limits, false)).toBe(true);
     expect(passesFilter(priced('', ''), { ...NO_FILTER, freeAgentsOnly: true }, false)).toBe(false);
   });
+  it('keeps only players who say they are interested', () => {
+    const passes = (interest: string | null) => passesFilter({ ...priced('', ''), interest }, { ...NO_FILTER, interestedOnly: true }, false);
+    expect(['Interested', 'Slightly Interested', 'Very Interested'].map(passes)).toEqual([true, true, true]);
+    expect(['Extremely Uninterested', 'Doubtful', 'Dubious', 'None', null].some(passes)).toBe(false);
+  });
+  it('keeps the shortlist interest when the league copy is better scouted', () => {
+    const [merged] = mergePlayers([player('x', ['ST'], {}, { interest: 'Interested' })], [player('x', ['ST'], all(15))]);
+    expect(merged).toMatchObject({ interest: 'Interested', attributes: all(15) });
+  });
   it('labels and filters contracts that are ending, without changing the score', () => {
     const list = [player('ending', ['ST'], all(15), { contractExpiry: '2027-06-30' }), player('long', ['ST'], all(15), { contractExpiry: '2030-06-30' }),
       player('free', ['ST'], all(15), { freeAgent: true })];

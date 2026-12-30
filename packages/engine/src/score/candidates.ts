@@ -22,10 +22,13 @@ export interface CandidateFilter {
   /** With both of these on, a player needs to match only one. */
   freeAgentsOnly: boolean;
   contractEndingOnly: boolean;
+  /** Unknown interest does not count as interested. */
+  interestedOnly: boolean;
 }
 
 export const NO_FILTER: CandidateFilter = {
   maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false, contractEndingOnly: false,
+  interestedOnly: false,
 };
 
 export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'contractEnding' | 'overBudget' | 'notForSale' | 'unknownCost';
@@ -113,9 +116,13 @@ const playable = (player: Player, slot: CompiledSlot, config: EngineConfig['posi
 const within = (value: number | null, limit: number | null): boolean =>
   value === null || limit === null || value <= limit;
 
+/** "Interested", "Slightly Interested" and "Very Interested", but not "Extremely Uninterested". */
+const isInterested = (player: Player): boolean => /\binterested$/i.test(player.interest ?? '');
+
 export function passesFilter(player: Player, filter: CandidateFilter, ending: boolean): boolean {
   const { freeAgentsOnly, contractEndingOnly } = filter;
   return ((!freeAgentsOnly && !contractEndingOnly) || (freeAgentsOnly && player.freeAgent) || (contractEndingOnly && ending))
+    && (!filter.interestedOnly || isInterested(player))
     && within(player.age, filter.maxAge)
     && within(player.freeAgent ? 0 : moneyMid(player.transferValue), filter.maxFee)
     && within(weeklyWage(player.wage), filter.maxWeeklyWage);

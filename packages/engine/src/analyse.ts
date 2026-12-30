@@ -54,7 +54,8 @@ export function mergePlayers(...lists: readonly (readonly Player[])[]): Player[]
   const byId = new Map<string, Player>();
   for (const player of lists.flat()) {
     const existing = byId.get(player.uid);
-    byId.set(player.uid, existing ? betterScouted(existing, player) : player);
+    byId.set(player.uid, existing
+      ? { ...betterScouted(existing, player), interest: existing.interest ?? player.interest } : player);
   }
   return [...byId.values()];
 }

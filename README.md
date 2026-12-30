@@ -40,6 +40,7 @@ FM27 keeps separate views for the squad, Player Database and shortlist screens, 
 2. In FM27, open the screen, open the table's view menu and choose *Import View...*.
    **That is enough for Scouted mode**: it has all 47 attributes, Unique ID, Position, Age, Club, Transfer Value and Wage.
 3. On each screen, add *Contract > General > Contract Expiry Date*, used to spot contracts ending soon, yours and your targets'.
+   The shortlist view already has *Transfer > Player's Interest*, which the *Interested in joining* filter uses.
 4. For Moneyball mode, right-click a column header, choose *Insert Column* and add these 23:
 
 | Menu | Columns |
