@@ -21,7 +21,7 @@ function Filters(): ReactNode {
         <NumberField label="Widest fit range" hint="Lower means more certain" value={filter.maxFitRange} placeholder="Any" max={100} onChange={(maxFitRange) => setFilter({ ...filter, maxFitRange })} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-4">
-        <Check label="Free agents only" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
+        <Check label="Free agents" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
         <Check label="Contract ending" checked={filter.contractEndingOnly} onChange={(contractEndingOnly) => setFilter({ ...filter, contractEndingOnly })} />
         <Button disabled={!active} onClick={() => setFilter(NO_FILTER)}>Clear filters</Button>
       </div>
