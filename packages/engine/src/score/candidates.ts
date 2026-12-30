@@ -24,11 +24,13 @@ export interface CandidateFilter {
   contractEndingOnly: boolean;
   /** Unknown interest does not count as interested. */
   interestedOnly: boolean;
+  /** With `interestedOnly`, a player needs to match only one. */
+  doubtfulOnly: boolean;
 }
 
 export const NO_FILTER: CandidateFilter = {
   maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false, contractEndingOnly: false,
-  interestedOnly: false,
+  interestedOnly: false, doubtfulOnly: false,
 };
 
 export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'contractEnding' | 'overBudget' | 'notForSale' | 'unknownCost';
@@ -119,10 +121,13 @@ const within = (value: number | null, limit: number | null): boolean =>
 /** "Interested", "Slightly Interested" and "Very Interested", but not "Extremely Uninterested". */
 const isInterested = (player: Player): boolean => /\binterested$/i.test(player.interest ?? '');
 
+/** "Doubtful", "Extremely Doubtful" and "Dubious". */
+const isDoubtful = (player: Player): boolean => /\b(doubtful|dubious)$/i.test(player.interest ?? '');
+
 export function passesFilter(player: Player, filter: CandidateFilter, ending: boolean): boolean {
-  const { freeAgentsOnly, contractEndingOnly } = filter;
+  const { freeAgentsOnly, contractEndingOnly, interestedOnly, doubtfulOnly } = filter;
   return ((!freeAgentsOnly && !contractEndingOnly) || (freeAgentsOnly && player.freeAgent) || (contractEndingOnly && ending))
-    && (!filter.interestedOnly || isInterested(player))
+    && ((!interestedOnly && !doubtfulOnly) || (interestedOnly && isInterested(player)) || (doubtfulOnly && isDoubtful(player)))
     && within(player.age, filter.maxAge)
     && within(player.freeAgent ? 0 : moneyMid(player.transferValue), filter.maxFee)
     && within(weeklyWage(player.wage), filter.maxWeeklyWage);

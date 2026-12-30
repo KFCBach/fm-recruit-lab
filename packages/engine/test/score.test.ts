@@ -207,6 +207,12 @@ describe('candidates', () => {
     expect(['Interested', 'Slightly Interested', 'Very Interested'].map(passes)).toEqual([true, true, true]);
     expect(['Extremely Uninterested', 'Doubtful', 'Dubious', 'None', null].some(passes)).toBe(false);
   });
+  it('can add doubtful players, but never those who say no or nothing', () => {
+    const kept = (only: Partial<typeof NO_FILTER>) => ['Interested', 'Doubtful', 'Extremely Doubtful', 'Dubious', 'None', 'Extremely Uninterested', null]
+      .filter((interest) => passesFilter({ ...priced('', ''), interest }, { ...NO_FILTER, ...only }, false));
+    expect(kept({ interestedOnly: true, doubtfulOnly: true })).toEqual(['Interested', 'Doubtful', 'Extremely Doubtful', 'Dubious']);
+    expect(kept({ doubtfulOnly: true })).toEqual(['Doubtful', 'Extremely Doubtful', 'Dubious']);
+  });
   it('keeps the shortlist interest when the league copy is better scouted', () => {
     const [merged] = mergePlayers([player('x', ['ST'], {}, { interest: 'Interested' })], [player('x', ['ST'], all(15))]);
     expect(merged).toMatchObject({ interest: 'Interested', attributes: all(15) });

@@ -25,9 +25,10 @@ function Filters(): ReactNode {
         <Check label="Free agents" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
         <Check label="Contract ending" checked={filter.contractEndingOnly} onChange={(contractEndingOnly) => setFilter({ ...filter, contractEndingOnly })} />
         <Check label="Interested in joining" checked={filter.interestedOnly} onChange={(interestedOnly) => setFilter({ ...filter, interestedOnly })} />
+        <Check label="Doubtful about joining" checked={filter.doubtfulOnly} onChange={(doubtfulOnly) => setFilter({ ...filter, doubtfulOnly })} />
         <Button disabled={!active} onClick={() => setFilter(NO_FILTER)}>Clear filters</Button>
       </div>
-      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list. Contract ending means within {settings.config.need.contractMonths} months{settings.gameDate ? '' : ', and needs your in-game date in Settings'}. It also needs the Expires column in your export. Interested in joining hides players whose interest is blank, and needs the Player&apos;s Interest column, which FM27 has on shortlists.</p>
+      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list. Contract ending means within {settings.config.need.contractMonths} months{settings.gameDate ? '' : ', and needs your in-game date in Settings'}. It also needs the Expires column in your export. Tick both joining boxes to see interested and doubtful players together. They hide players who said no or whose interest is blank, and need the Player&apos;s Interest column, which FM27 has on shortlists.</p>
     </details>
   );
 }
