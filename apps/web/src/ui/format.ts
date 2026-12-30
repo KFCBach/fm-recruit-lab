@@ -18,8 +18,11 @@ export const feeText = (p: Player): string => (p.freeAgent ? 'No fee' : moneyTex
 export const wageText = (p: Player): string => (p.freeAgent && !p.wage.max ? 'To negotiate' : moneyText(p.wage));
 export const clubText = (p: Player): string => (p.freeAgent ? 'Free agent' : p.club ?? 'Club unknown');
 
-/** The free-agent flag is left out because the club line already says it. */
-export const FLAG_TEXT: Record<Exclude<CandidateFlag, 'freeAgent'>, string> = {
+export const dateText = (iso: string): string =>
+  new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** Free agent and contract ending have their own text. */
+export const FLAG_TEXT: Record<Exclude<CandidateFlag, 'freeAgent' | 'contractEnding'>, string> = {
   scoutFurther: 'Scout further', overBudget: 'Over budget', notForSale: 'Not for sale', unknownCost: 'Price unknown',
 };
 

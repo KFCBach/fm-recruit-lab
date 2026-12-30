@@ -195,12 +195,25 @@ describe('candidates', () => {
   });
   it('filters on price and free agents, keeping unknown prices', () => {
     const limits = { ...NO_FILTER, maxFee: 1e6, maxWeeklyWage: 5e3 };
-    expect(passesFilter(priced('€2M', '€1K p/w'), limits)).toBe(false);
-    expect(passesFilter(priced('€1M', '€6K p/w'), limits)).toBe(false);
-    expect(passesFilter(priced('€1M', '€5K p/w'), limits)).toBe(true);
-    expect(passesFilter(priced('', ''), limits)).toBe(true);
-    expect(passesFilter({ ...priced('€9M', ''), freeAgent: true }, limits)).toBe(true);
-    expect(passesFilter(priced('', ''), { ...NO_FILTER, freeAgentsOnly: true })).toBe(false);
+    expect(passesFilter(priced('€2M', '€1K p/w'), limits, false)).toBe(false);
+    expect(passesFilter(priced('€1M', '€6K p/w'), limits, false)).toBe(false);
+    expect(passesFilter(priced('€1M', '€5K p/w'), limits, false)).toBe(true);
+    expect(passesFilter(priced('', ''), limits, false)).toBe(true);
+    expect(passesFilter({ ...priced('€9M', ''), freeAgent: true }, limits, false)).toBe(true);
+    expect(passesFilter(priced('', ''), { ...NO_FILTER, freeAgentsOnly: true }, false)).toBe(false);
+  });
+  it('labels and filters contracts that are ending, without changing the score', () => {
+    const list = [player('ending', ['ST'], all(15), { contractExpiry: '2027-06-30' }), player('long', ['ST'], all(15), { contractExpiry: '2030-06-30' }),
+      player('free', ['ST'], all(15), { freeAgent: true })];
+    const rankWith = (only: Partial<typeof NO_FILTER>, date: string | null = '2027-01-10') =>
+      rankCandidates(list, [slot], plan, squad, { transfer: null, weeklyWage: null }, C, { ...NO_FILTER, ...only }, date)[0]!.starters;
+    const [ending, long] = rankWith({});
+    expect([ending!.flags, long!.flags]).toEqual([['contractEnding'], []]);
+    expect(ending!.score).toBe(long!.score);
+    const ids = (list: ReturnType<typeof rankWith>) => list.map((x) => x.player.uid);
+    expect(ids(rankWith({ contractEndingOnly: true }))).toEqual(['ending']);
+    expect(ids(rankWith({ contractEndingOnly: true, freeAgentsOnly: true }))).toEqual(['ending', 'free']);
+    expect(rankWith({ contractEndingOnly: true }, null)).toEqual([]);
   });
   it('prefers the certain player and flags the vague one', () => {
     const vague = { a: range(11, 19), b: range(11, 19), c: range(11, 19) };

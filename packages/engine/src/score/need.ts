@@ -18,10 +18,13 @@ export function ageRisk(player: Player, config: EngineConfig['need']): number {
   return config.agePoints + (player.age - config.ageThreshold) * config.agePointsPerExtraYear;
 }
 
-/** Needs the in-game date. Without it, or without an expiry date, the risk is 0. */
+/** False without the in-game date or an expiry date. */
+export const contractEnding = (player: Player, gameDate: string | null, config: EngineConfig['need']): boolean =>
+  gameDate !== null && player.contractExpiry !== null
+    && monthsBetween(gameDate, player.contractExpiry) <= config.contractMonths;
+
 export function contractRisk(player: Player, gameDate: string | null, config: EngineConfig['need']): number {
-  if (gameDate === null || player.contractExpiry === null) return 0;
-  return monthsBetween(gameDate, player.contractExpiry) <= config.contractMonths ? config.contractPoints : 0;
+  return contractEnding(player, gameDate, config) ? config.contractPoints : 0;
 }
 
 /** need = starter gap + backupWeight * backup gap + age risk + contract risk. */

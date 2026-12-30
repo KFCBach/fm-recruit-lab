@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { slotLabels } from '../tactics';
 import { Button, Check, Notes, NumberField, PageTitle } from '../ui/controls';
-import { attributeName, attributeText, clubText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText } from '../ui/format';
+import { attributeName, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 
 const slotFromHash = (): string | null => window.location.hash.split('/')[1] ?? null;
@@ -22,9 +22,10 @@ function Filters(): ReactNode {
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <Check label="Free agents only" checked={filter.freeAgentsOnly} onChange={(freeAgentsOnly) => setFilter({ ...filter, freeAgentsOnly })} />
+        <Check label="Contract ending" checked={filter.contractEndingOnly} onChange={(contractEndingOnly) => setFilter({ ...filter, contractEndingOnly })} />
         <Button disabled={!active} onClick={() => setFilter(NO_FILTER)}>Clear filters</Button>
       </div>
-      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list.</p>
+      <p className="mt-2 text-xs text-muted">Players whose age or price is unknown stay in the list. Contract ending means within {settings.config.need.contractMonths} months{settings.gameDate ? '' : ', and needs your in-game date in Settings'}. It also needs the Expires column in your export.</p>
     </details>
   );
 }
@@ -81,13 +82,14 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
   const { player, fit: f, flags } = candidate;
   const starts = candidate.deltaXI > 0;
   const moneyball = useApp().settings.mode === 'moneyball';
-  const notes = flags.flatMap((flag) => (flag === 'freeAgent' ? [] : [moneyball && flag === 'scoutFurther' ? 'Few minutes or missing stats' : FLAG_TEXT[flag]]));
+  const notes = flags.flatMap((flag) => (flag === 'freeAgent' || flag === 'contractEnding' ? [] : [moneyball && flag === 'scoutFurther' ? 'Few minutes or missing stats' : FLAG_TEXT[flag]]));
   return (
     <li className="panel">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-xl"><span className="text-muted">{rank}.</span> {player.name}</h3>
           <p className="text-sm text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}, {clubText(player)}</p>
+          {flags.includes('contractEnding') && <p className="text-sm font-medium text-good">Contract ends {dateText(player.contractExpiry!)}</p>}
         </div>
         <p className="text-right text-xs text-muted">Score<strong className="block text-xl text-ink">{fit(candidate.score)}</strong></p>
       </div>

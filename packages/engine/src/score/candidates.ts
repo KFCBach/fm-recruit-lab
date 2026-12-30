@@ -2,6 +2,7 @@ import type { EngineConfig } from '../config';
 import type { SquadPlan } from '../optimise/bestXI';
 import { moneyMid, weeklyWage } from '../parse/money';
 import type { Player } from '../types';
+import { contractEnding } from './need';
 import { positionPenalty } from './position';
 import { slotFit, type CompiledSlot, type SlotFit } from './slotFit';
 
@@ -18,14 +19,16 @@ export interface CandidateFilter {
   maxWeeklyWage: number | null;
   /** Largest allowed gap between optimistic and pessimistic fit. */
   maxFitRange: number | null;
+  /** With both of these on, a player needs to match only one. */
   freeAgentsOnly: boolean;
+  contractEndingOnly: boolean;
 }
 
 export const NO_FILTER: CandidateFilter = {
-  maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false,
+  maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false, contractEndingOnly: false,
 };
 
-export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'overBudget' | 'notForSale' | 'unknownCost';
+export type CandidateFlag = 'scoutFurther' | 'freeAgent' | 'contractEnding' | 'overBudget' | 'notForSale' | 'unknownCost';
 
 export interface Candidate {
   player: Player;
@@ -110,8 +113,9 @@ const playable = (player: Player, slot: CompiledSlot, config: EngineConfig['posi
 const within = (value: number | null, limit: number | null): boolean =>
   value === null || limit === null || value <= limit;
 
-export function passesFilter(player: Player, filter: CandidateFilter): boolean {
-  return (!filter.freeAgentsOnly || player.freeAgent)
+export function passesFilter(player: Player, filter: CandidateFilter, ending: boolean): boolean {
+  const { freeAgentsOnly, contractEndingOnly } = filter;
+  return ((!freeAgentsOnly && !contractEndingOnly) || (freeAgentsOnly && player.freeAgent) || (contractEndingOnly && ending))
     && within(player.age, filter.maxAge)
     && within(player.freeAgent ? 0 : moneyMid(player.transferValue), filter.maxFee)
     && within(weeklyWage(player.wage), filter.maxWeeklyWage);
@@ -123,10 +127,15 @@ const top = (list: Candidate[], n: number): Candidate[] => list.sort((a, b) => b
 export function rankCandidates(
   candidates: readonly Player[], slots: readonly CompiledSlot[], plan: SquadPlan,
   squad: readonly Player[], budget: Budget, config: EngineConfig, filter: CandidateFilter = NO_FILTER,
+  gameDate: string | null = null,
 ): SlotCandidates[] {
   const own = new Set(squad.map((p) => p.uid));
-  const pool = candidates.filter((p) => !own.has(p.uid) && passesFilter(p, filter))
-    .map((player) => ({ player, cost: costPenalty(player, budget, config.candidates) }));
+  const pool = candidates.filter((p) => !own.has(p.uid) && passesFilter(p, filter, contractEnding(p, gameDate, config.need)))
+    .map((player) => {
+      const cost = costPenalty(player, budget, config.candidates);
+      if (contractEnding(player, gameDate, config.need)) cost.flags.push('contractEnding');
+      return { player, cost };
+    });
   return slots.map((slot, index) => {
     const rated = pool.filter(({ player }) => playable(player, slot, config.position))
       .map(({ player, cost }) => rateCandidate(player, slot, index, plan, cost, config))

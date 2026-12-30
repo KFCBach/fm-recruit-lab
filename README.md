@@ -39,7 +39,7 @@ FM27 keeps separate views for the squad, Player Database and shortlist screens, 
    [FM View Exporter](https://github.com/ElectroHugin/FM-View-Exporter/tree/HEAD/views/fm27). It works whichever plugin you export with.
 2. In FM27, open the screen, open the table's view menu and choose *Import View...*.
    **That is enough for Scouted mode**: it has all 47 attributes, Unique ID, Position, Age, Club, Transfer Value and Wage.
-3. On the squad screen, add *Contract > General > Contract Expiry Date*, used to spot contracts ending soon.
+3. On each screen, add *Contract > General > Contract Expiry Date*, used to spot contracts ending soon, yours and your targets'.
 4. For Moneyball mode, right-click a column header, choose *Insert Column* and add these 23:
 
 | Menu | Columns |

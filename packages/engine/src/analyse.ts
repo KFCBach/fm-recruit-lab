@@ -79,7 +79,7 @@ export function analyse(input: AnalysisInput): Analysis {
   const compiled = compileTactic(input.tactic, input.roles, input.styles);
   const plan = planSquad(compiled, squad, config);
   const pool = mergePlayers(input.shortlist, league);
-  const candidates = rankCandidates(pool, compiled, plan, squad, input.budget, config, input.filter);
+  const candidates = rankCandidates(pool, compiled, plan, squad, input.budget, config, input.filter, input.gameDate);
   const slots = compiled.map((slot, i): SlotReport => {
     const baseline = slotBaseline(slot, league, squad, input.ambition, config);
     const depth = plan.slots[i]!;
