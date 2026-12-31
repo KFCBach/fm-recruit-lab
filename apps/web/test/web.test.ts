@@ -5,17 +5,16 @@ import { openDB } from 'idb';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, openIndexedDbStorage } from '../src/storage/indexedDb';
 import { memoryStorage } from '../src/storage/memory';
-import { copyTactic, moveSlot, pitchPositions, slotLabels } from '../src/tactics';
+import { copyTactic, moveSlot, pitchPositions, slotLabels, withoutRole } from '../src/tactics';
 
 describe.each([['IndexedDB', () => openIndexedDbStorage('basic')], ['memory', async () => memoryStorage()]])('%s storage', (_, open) => {
   it('saves, lists, reads and removes', async () => {
     const storage = await open();
     const tactic = copyTactic(FORMATIONS[0]!);
     await storage.tactics.put(tactic);
-    expect(await storage.tactics.get(tactic.id)).toEqual(tactic);
     expect(await storage.tactics.list()).toEqual([tactic]);
     await storage.tactics.remove(tactic.id);
-    expect(await storage.tactics.get(tactic.id)).toBeNull();
+    expect(await storage.tactics.list()).toEqual([]);
     expect(await storage.loadSettings()).toBeNull();
     await storage.saveSettings(DEFAULT_SETTINGS);
     expect(await storage.loadSettings()).toEqual(DEFAULT_SETTINGS);
@@ -26,13 +25,15 @@ it('skips damaged records and repairs outdated settings', async () => {
   const storage = await openIndexedDbStorage('old');
   const raw = await openDB('old', 1);
   await raw.put('tactics', { id: 'broken', slots: [] });
-  await raw.put('settings', { ambition: 'gone', currency: '£', config: { need: {} } }, 'main');
+  await raw.put('settings', { ambition: 'gone', config: { need: {} } }, 'main');
   const older: Partial<typeof DEFAULT_CONFIG> = { ...DEFAULT_CONFIG, profile: { size: 4 } };
   delete older.moneyball;
+  const need: Partial<typeof DEFAULT_CONFIG.need> = { ...DEFAULT_CONFIG.need, agePoints: 9 };
+  delete need.contractPoints;
   expect(await storage.tactics.list()).toEqual([]);
-  expect(await storage.loadSettings()).toMatchObject({ mode: 'scouted', ambition: 'midTable', currency: '£', config: DEFAULT_CONFIG });
-  await raw.put('settings', { ambition: 'title', config: older }, 'main');
-  expect((await storage.loadSettings())?.config).toEqual({ ...DEFAULT_CONFIG, profile: { size: 4 } });
+  expect(await storage.loadSettings()).toMatchObject({ mode: 'scouted', ambition: 'midTable', config: DEFAULT_CONFIG });
+  await raw.put('settings', { ambition: 'title', config: { ...older, need } }, 'main');
+  expect((await storage.loadSettings())?.config).toEqual({ ...DEFAULT_CONFIG, profile: { size: 4 }, need: { ...DEFAULT_CONFIG.need, agePoints: 9 } });
 });
 
 describe('tactics', () => {
@@ -42,6 +43,12 @@ describe('tactics', () => {
     const moved: Tactic = { ...tactic, slots: tactic.slots.map((s) => (s.id === 'ST' ? moveSlot(moveSlot(s, 'IP', 'AMC', ROLES), 'OOP', 'MC', ROLES) : s)) };
     expect(moved.slots.at(-1)).toMatchObject({ ipSlot: 'AMC', oopSlot: 'MC' });
     expect(validateTactic(moved, ROLES)).toEqual([]);
+  });
+  it('deleting a role gives its slots another one and leaves other tactics alone', () => {
+    const base = FORMATIONS[0]!;
+    const tactic: Tactic = { ...base, slots: base.slots.map((s) => (s.id === 'ST' ? { ...s, ipRole: 'mine' } : s)) };
+    expect(validateTactic(withoutRole(tactic, 'mine', ROLES), ROLES)).toEqual([]);
+    expect(withoutRole(base, 'mine', ROLES)).toBe(base);
   });
   it('numbers shared positions', () => expect(slotLabels(FORMATIONS[0]!)).toMatchObject({ GK: 'GK', DCL: 'DC 1', DCR: 'DC 2' }));
   it.each(FORMATIONS.map((f) => [f.id, f] as const))('%s fits on the pitch without overlaps', (_, f) => {

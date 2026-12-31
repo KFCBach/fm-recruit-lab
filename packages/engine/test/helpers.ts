@@ -5,8 +5,8 @@ export const exact = (n: number): AttributeValue => ({ low: n, high: n, known: t
 export const range = (low: number, high: number): AttributeValue => ({ low, high, known: true });
 
 export const player = (uid: string, positions: Slot[], attributes: Record<string, AttributeValue> = {}, rest: Partial<Player> = {}): Player => ({
-  uid, name: uid, age: 25, club: null, freeAgent: false, division: null, nationality: null, positions, positionsRaw: '',
-  transferValue: unknownMoney(), wage: unknownMoney(), contractExpiry: null, averageRating: null, attributes, ...rest,
+  uid, name: uid, age: 25, club: null, freeAgent: false, positions, positionsRaw: '',
+  transferValue: unknownMoney(), wage: unknownMoney(), contractExpiry: null, attributes, ...rest,
 });
 
 export const role = (id: string, phase: 'IP' | 'OOP', slots: Slot[], weights: Record<string, number>): Role =>

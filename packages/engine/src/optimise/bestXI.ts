@@ -1,5 +1,5 @@
 import type { EngineConfig } from '../config';
-import { slotFit, type CompiledSlot, type SlotFit } from '../score/slotFit';
+import { isSuited, slotFit, type CompiledSlot, type SlotFit } from '../score/slotFit';
 import type { Player } from '../types';
 import { maxValueAssignment } from './hungarian';
 
@@ -35,17 +35,19 @@ export function planSquad(
   const fits = fitMatrix(slots, squad, config);
   const values = fits.map((row) => row.map((f) => f.mid));
   const best = maxValueAssignment(values);
-  const starters = new Set(best.columns);
+  // A fit of 0 means nobody can play there, such as an outfielder in goal.
+  const chosen = best.columns.map((p, s) => (p !== null && values[s]![p]! > 0 ? p : null));
+  const starters = new Set(chosen);
   const rated = (slot: number, player: number): RatedPlayer =>
     ({ player: squad[player]!, fit: fits[slot]![player]! });
   return {
     strength: best.total,
     strengthWithout: values.map((_, skip) => maxValueAssignment(values.filter((__, i) => i !== skip)).total),
     slots: slots.map((slot, s) => {
-      const starter = best.columns[s] ?? null;
+      const starter = chosen[s] ?? null;
       const others = squad.map((_, p) => p).filter((p) => p !== starter && fits[s]![p]!.mid > 0)
         .sort((a, b) => fits[s]![b]!.mid - fits[s]![a]!.mid);
-      const suited = others.filter((p) => fits[s]![p]!.penalty <= Math.max(config.position.natural, config.position.related));
+      const suited = others.filter((p) => isSuited(fits[s]![p]!, config.position));
       const options = suited.slice(0, depth);
       return {
         slotId: slot.id,

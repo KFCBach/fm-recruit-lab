@@ -28,7 +28,6 @@ export interface SlotReport {
   depth: SlotDepth;
   need: SlotNeed;
   baselineSource: 'league' | 'squad';
-  baselinePool: number;
   profile: IdealProfile;
   candidates: SlotCandidates;
 }
@@ -88,7 +87,6 @@ export function analyse(input: AnalysisInput): Analysis {
       slot, depth,
       need: slotNeed(depth, baseline.target, input.gameDate, config.need),
       baselineSource: baseline.source,
-      baselinePool: baseline.pool.length,
       profile: idealProfile(slot.combined, baseline.pool, baseline.target, config.profile.size),
       candidates: candidates[i]!,
     };

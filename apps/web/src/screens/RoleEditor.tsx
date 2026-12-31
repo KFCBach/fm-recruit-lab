@@ -19,7 +19,7 @@ export function RoleEditor({ role, onSaved, onClose }: { role: Role; onSaved: (i
   const { customRoles, saveRole, removeRole } = useApp();
   const [draft, setDraft] = useState(role);
   const seeded = ROLES.find((r) => r.id === role.id);
-  const edited = seeded !== undefined && customRoles.some((r) => r.id === role.id);
+  const saved = customRoles.some((r) => r.id === role.id);
   const issue = problem(draft);
   const setWeight = (id: string, value: number | null): void =>
     setDraft((d) => ({ ...d, weights: { ...d.weights, [id]: value ?? 0 } }));
@@ -66,7 +66,13 @@ export function RoleEditor({ role, onSaved, onClose }: { role: Role; onSaved: (i
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" disabled={issue !== null} onClick={() => save(role.id)}>Save role</Button>
         <Button disabled={issue !== null} onClick={() => save(`custom-${newId()}`)}>Save as new role</Button>
-        {edited && <Button onClick={() => { removeRole(role.id); onClose(); }}>Restore original</Button>}
+        {saved && (
+          <Button onClick={() => {
+            if (!seeded && !window.confirm(`Delete "${role.name}"? Slots that use it switch to another role.`)) return;
+            removeRole(role.id);
+            onClose();
+          }}>{seeded ? 'Restore original' : 'Delete role'}</Button>
+        )}
       </div>
       <p className="mt-2 text-xs text-muted">Saving changes this role in every tactic that uses it.</p>
     </section>

@@ -1,8 +1,8 @@
 import type { AttributeDef, StatDef } from '../types';
 
 export type FieldId =
-  | 'uid' | 'name' | 'age' | 'club' | 'division' | 'nationality' | 'positions'
-  | 'transferValue' | 'wage' | 'contractExpiry' | 'averageRating' | 'interest';
+  | 'uid' | 'name' | 'age' | 'club' | 'positions'
+  | 'transferValue' | 'wage' | 'contractExpiry' | 'interest';
 
 /** Earlier aliases win when a file has several matching columns. */
 export const FIELD_ALIASES: Record<FieldId, readonly string[]> = {
@@ -10,20 +10,17 @@ export const FIELD_ALIASES: Record<FieldId, readonly string[]> = {
   name: ['Player', 'Name', 'Player Name'],
   age: ['Age'],
   club: ['Club', 'Team'],
-  division: ['Division', 'League'],
-  nationality: ['Nation', 'Nationality', 'Nat'],
   positions: ['Position', 'Positions', 'Pos'],
   transferValue: ['Transfer Value', 'Value', 'Estimated Value'],
   wage: ['Wage', 'Salary', 'Wages'],
   contractExpiry: ['Expires', 'Contract Expiry Date', 'Contract Expiry', 'Contract Expires', 'Contract End'],
-  averageRating: ['Rating', 'Average Rating', 'Av Rat', 'Avg Rating', 'Average Rating Club'],
   interest: ["Player's Interest"],
 };
 
 export const FIELD_LABELS: Record<FieldId, string> = {
-  uid: 'Unique ID', name: 'Player', age: 'Age', club: 'Club', division: 'Division',
-  nationality: 'Nation', positions: 'Position', transferValue: 'Transfer Value', wage: 'Wage',
-  contractExpiry: 'Expires', averageRating: 'Rating', interest: "Player's Interest",
+  uid: 'Unique ID', name: 'Player', age: 'Age', club: 'Club',
+  positions: 'Position', transferValue: 'Transfer Value', wage: 'Wage',
+  contractExpiry: 'Expires', interest: "Player's Interest",
 };
 
 /** Case, spaces and dashes are ignored. "%" and "/" are kept: "Pas %" is not "Pas". */

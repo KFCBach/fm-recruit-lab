@@ -11,6 +11,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "e2e": "playwright test",
     "cli": "tsx apps/cli/src/main.ts",
     "fixtures": "node scripts/make-fixtures.mjs",
     "dev": "pnpm --filter @fmrl/web dev",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@fmrl/data": "workspace:*",
     "@fmrl/engine": "workspace:*",
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "tsx": "^4.23.16",

@@ -2,6 +2,7 @@ import { AMBITIONS, DEFAULT_CONFIG, SLOTS, type Ambition, type EngineConfig, typ
 import type { ReactNode } from 'react';
 import { useApp } from '../state';
 import { Button, Check, Field, NumberField, PageTitle, Select } from '../ui/controls';
+import { withCurrency } from '../ui/format';
 
 const AMBITION_TEXT: Record<Ambition, string> = { survive: 'Survive', midTable: 'Mid-table', title: 'Promotion or title' };
 
@@ -122,8 +123,8 @@ function ConfigEditor(): ReactNode {
 }
 
 export function SettingsScreen(): ReactNode {
-  const { settings, updateSettings } = useApp();
-  const { budget, currency } = settings;
+  const { settings, currency, updateSettings } = useApp();
+  const { budget } = settings;
   return (
     <>
       <PageTitle title="Settings" />
@@ -136,12 +137,9 @@ export function SettingsScreen(): ReactNode {
         <Field label="In-game date" hint="Exports do not include it. Used for contracts ending soon.">
           {(id) => <input id={id} type="date" className="field" value={settings.gameDate ?? ''} onChange={(e) => updateSettings({ gameDate: e.target.value || null })} />}
         </Field>
-        <Field label="Currency symbol" hint="Use the one in your exports. Amounts are not converted.">
-          {(id) => <input id={id} className="field" maxLength={4} value={currency} onChange={(e) => updateSettings({ currency: e.target.value })} />}
-        </Field>
-        <NumberField label={`Transfer budget (${currency})`} hint="Leave empty to ignore price." value={budget.transfer} step={100000} placeholder="No limit"
+        <NumberField label={withCurrency('Transfer budget', currency)} hint="Leave empty to ignore price." value={budget.transfer} step={100000} placeholder="No limit"
           onChange={(transfer) => updateSettings({ budget: { ...budget, transfer } })} />
-        <NumberField label={`Weekly wage for one signing (${currency})`} hint="Leave empty to ignore wages." value={budget.weeklyWage} step={500} placeholder="No limit"
+        <NumberField label={withCurrency('Weekly wage for one signing', currency)} hint="Leave empty to ignore wages." value={budget.weeklyWage} step={500} placeholder="No limit"
           onChange={(weeklyWage) => updateSettings({ budget: { ...budget, weeklyWage } })} />
       </div>
       <ConfigEditor />

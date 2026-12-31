@@ -6,7 +6,7 @@ import {
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, openIndexedDbStorage } from './storage/indexedDb';
 import { memoryStorage } from './storage/memory';
-import { defaultTactic } from './tactics';
+import { defaultTactic, withoutRole } from './tactics';
 import { EngineClient } from './worker/client';
 
 type Datasets = Partial<Record<DatasetKind, Dataset>>;
@@ -20,6 +20,8 @@ export interface AppState {
   roles: Role[];
   customRoles: Role[];
   settings: Settings;
+  /** As written in the imported files, or empty. */
+  currency: string;
   filter: CandidateFilter;
   analysis: Analysis | null;
   analysing: boolean;
@@ -128,6 +130,14 @@ function Ready({ initial, children }: { initial: Loaded; children: ReactNode }):
   const tacticProblems = useMemo(() => validateTactic(tactic, roles), [tactic, roles]);
   const { analysis, analysing, analysisError } = useAnalysis(datasets, tactic, roles, settings, filter, tacticProblems.length === 0);
 
+  const currency = useMemo(() => {
+    for (const p of Object.values(datasets).flatMap((d) => d?.players ?? [])) {
+      const found = p.transferValue.currency ?? p.wage.currency;
+      if (found) return found;
+    }
+    return '';
+  }, [datasets]);
+
   const updateSettings = (change: Partial<Settings>): void => {
     const next = { ...settings, ...change };
     setSettings(next);
@@ -135,12 +145,12 @@ function Ready({ initial, children }: { initial: Loaded; children: ReactNode }):
   };
 
   const value: AppState = {
-    datasets, tactics, tactic, tacticProblems, roles, customRoles, settings, filter, analysis, analysing, analysisError, notice,
+    datasets, tactics, tactic, tacticProblems, roles, customRoles, settings, currency, filter, analysis, analysing, analysisError, notice,
     importData: async (kind, source) => {
       const { fileName, text } = await source.load();
       const { players, report } = await engine.parse(text);
       if (players.length === 0) throw new Error(`${fileName}: ${report.warnings.join(' ') || 'No players found.'}`);
-      const dataset: Dataset = { id: kind, fileName, importedAt: new Date().toISOString(), players, report };
+      const dataset: Dataset = { id: kind, fileName, players, report };
       setDatasets((d) => ({ ...d, [kind]: dataset }));
       persist(storage.datasets.put(dataset));
     },
@@ -167,7 +177,11 @@ function Ready({ initial, children }: { initial: Loaded; children: ReactNode }):
       persist(storage.roles.put(role));
     },
     removeRole: (id) => {
-      setCustomRoles((list) => list.filter((r) => r.id !== id));
+      const left = customRoles.filter((r) => r.id !== id);
+      const next = tactics.map((t) => withoutRole(t, id, mergeRoles(ROLES, left)));
+      setCustomRoles(left);
+      setTactics(next);
+      next.filter((t, i) => t !== tactics[i]).forEach((t) => persist(storage.tactics.put(t)));
       persist(storage.roles.remove(id));
     },
     updateSettings, setFilter, setNotice,

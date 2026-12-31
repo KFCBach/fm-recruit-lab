@@ -13,6 +13,7 @@ export const signed = (n: number): string => (n > 0 ? '+' : '') + n.toFixed(1);
 export const attributeText = (v: AttributeValue | undefined): string =>
   !v?.known ? '?' : v.low === v.high ? String(v.low) : `${v.low}-${v.high}`;
 
+export const withCurrency = (label: string, currency: string): string => (currency ? `${label} (${currency})` : label);
 export const moneyText = (m: Money): string => m.raw || 'Unknown';
 export const feeText = (p: Player): string => (p.freeAgent ? 'No fee' : moneyText(p.transferValue));
 export const wageText = (p: Player): string => (p.freeAgent && !p.wage.max ? 'To negotiate' : moneyText(p.wage));

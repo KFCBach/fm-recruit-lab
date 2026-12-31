@@ -50,7 +50,7 @@ describe('fixtures', () => {
     expect([squad, league, shortlist].map((f) => f.players.length)).toEqual([26, 520, 40]);
     expect(squad.report).toMatchObject({ missingAttributes: [], missingFields: [], warnings: [] });
     expect(shortlist.report.missingAttributes).toEqual(['Eccentricity', 'Punching', 'Corners', 'Long Throws']);
-    expect(shortlist.report.unusedHeaders).toEqual(['Morale']);
+    expect(shortlist.report.unusedHeaders).toContain('Morale');
   });
   it('reads the same squad from CSV and HTML', () => {
     const html = load('squad.html');

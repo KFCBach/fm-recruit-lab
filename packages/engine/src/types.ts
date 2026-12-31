@@ -49,8 +49,6 @@ export interface Player {
   club: string | null;
   /** Without a club. False when the file has no Club column, since that says nothing. */
   freeAgent: boolean;
-  division: string | null;
-  nationality: string | null;
   positions: Slot[];
   positionsRaw: string;
   transferValue: Money;
@@ -59,7 +57,6 @@ export interface Player {
   contractExpiry: string | null;
   /** FM's wording, such as "Very Interested". Missing on files imported before it was read. */
   interest?: string | null;
-  averageRating: number | null;
   attributes: Record<AttributeId, AttributeValue>;
   /** Match stats by stat id. Missing on players saved by versions before Moneyball mode. */
   stats?: Record<string, number>;

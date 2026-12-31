@@ -20,6 +20,7 @@ pnpm cli --squad fixtures/squad.csv --league fixtures/league.csv --shortlist fix
   --budget 5M --wages 20K --date 2027-01-10
 ```
 `pnpm cli --help` lists every option. `pnpm check` runs lint, type checks and tests.
+`pnpm e2e` tests the built app in a browser; run `pnpm exec playwright install chromium` once first. GitHub runs both on every push.
 
 ## Export from FM27
 FM27 has no built-in export, so install one of these free plugins (both use BepInEx):

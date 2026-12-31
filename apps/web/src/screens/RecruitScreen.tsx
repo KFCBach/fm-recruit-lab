@@ -4,21 +4,21 @@ import { useApp } from '../state';
 import { slotLabels } from '../tactics';
 import { RangeBar, RangeLegend, Tile } from '../ui/charts';
 import { Button, Check, Notes, NumberField, PageTitle } from '../ui/controls';
-import { attributeName, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText } from '../ui/format';
+import { attributeName, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText, withCurrency } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 
 const slotFromHash = (): string | null => window.location.hash.split('/')[1] ?? null;
 
 function Filters(): ReactNode {
-  const { filter, setFilter, settings } = useApp();
+  const { filter, setFilter, settings, currency } = useApp();
   const active = JSON.stringify(filter) !== JSON.stringify(NO_FILTER);
   return (
     <details className="panel mb-4" open={active || undefined}>
       <summary className="cursor-pointer py-2.5 font-medium">Filters{active ? ' (on)' : ''}</summary>
       <div className="mt-2 grid grid-cols-2 items-start gap-3 lg:grid-cols-4">
         <NumberField label="Oldest age" value={filter.maxAge} placeholder="Any" onChange={(maxAge) => setFilter({ ...filter, maxAge })} />
-        <NumberField label={`Highest fee (${settings.currency})`} value={filter.maxFee} placeholder="Any" step={100000} onChange={(maxFee) => setFilter({ ...filter, maxFee })} />
-        <NumberField label={`Highest weekly wage (${settings.currency})`} value={filter.maxWeeklyWage} placeholder="Any" step={500} onChange={(maxWeeklyWage) => setFilter({ ...filter, maxWeeklyWage })} />
+        <NumberField label={withCurrency('Highest fee', currency)} value={filter.maxFee} placeholder="Any" step={100000} onChange={(maxFee) => setFilter({ ...filter, maxFee })} />
+        <NumberField label={withCurrency('Highest weekly wage', currency)} value={filter.maxWeeklyWage} placeholder="Any" step={500} onChange={(maxWeeklyWage) => setFilter({ ...filter, maxWeeklyWage })} />
         <NumberField label="Widest fit range" hint="Lower means more certain" value={filter.maxFitRange} placeholder="Any" max={100} onChange={(maxFitRange) => setFilter({ ...filter, maxFitRange })} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">

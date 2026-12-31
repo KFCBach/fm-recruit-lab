@@ -185,6 +185,14 @@ describe('candidates', () => {
     expect(r.starters.map((x) => x.player.uid)).toEqual(['star']);
     expect(r.depth.map((x) => x.player.uid)).toEqual(['cover']);
   });
+  it('weighs both phases when deciding who can play there, and is not thrown by rounding', () => {
+    const offered = (oopSlot: 'ST' | 'DM', ipWeight: number, position: 'ST' | 'AMC') => {
+      const hybrid = { ...st(ipWeight), oopSlot };
+      return rankCandidates([player('x', [position], all(20))], [hybrid], planSquad([hybrid], squad, C), squad, { transfer: null, weeklyWage: null }, C)[0]!.starters.length;
+    };
+    expect([offered('DM', 0.9, 'ST'), offered('DM', 0.5, 'ST')]).toEqual([1, 0]);
+    for (let w = 0; w <= 1; w += 0.05) expect(offered('ST', w, 'AMC')).toBe(1);
+  });
   it('filters before taking the top N', () => {
     const list = [player('old', ['ST'], all(18), { age: 34 }), player('young', ['ST'], all(15), { age: 20 }),
       player('vague', ['ST'], { a: range(10, 20), b: range(10, 20), c: range(10, 20) }, { age: 20 })];

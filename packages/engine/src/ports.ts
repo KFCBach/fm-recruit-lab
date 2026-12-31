@@ -13,7 +13,6 @@ export type DatasetKind = 'squad' | 'league' | 'shortlist';
 export interface Dataset {
   id: DatasetKind;
   fileName: string;
-  importedAt: string;
   players: Player[];
   report: ParseReport;
 }
@@ -23,7 +22,6 @@ export interface Settings {
   mode: 'scouted' | 'moneyball';
   ambition: Ambition;
   budget: Budget;
-  currency: string;
   gameDate: string | null;
   activeTacticId: string | null;
   config: EngineConfig;
@@ -31,7 +29,6 @@ export interface Settings {
 
 export interface Collection<T extends { id: string }> {
   list(): Promise<T[]>;
-  get(id: string): Promise<T | null>;
   put(item: T): Promise<void>;
   remove(id: string): Promise<void>;
 }

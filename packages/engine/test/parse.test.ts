@@ -106,7 +106,7 @@ describe('parseExport', () => {
   });
   it('tells Pos and Nat apart by their content', () => {
     const p = parse('Name,UID,Pos,Nat\nA,1,D (C),GER\nB,2,ST,ESP').players[0];
-    expect(p).toMatchObject({ positions: ['DC'], nationality: 'GER' });
+    expect(p).toMatchObject({ positions: ['DC'] });
     expect(p?.attributes.positioning).toEqual(unknown);
     const q = parse('Name,UID,Position,Pos,Nat\nA,1,DM,14,8').players[0];
     expect(q).toMatchObject({ positions: ['DM'], attributes: { positioning: exact(14), naturalFitness: exact(8) } });
@@ -123,9 +123,9 @@ describe('parseExport', () => {
     expect(report.warnings.join()).not.toContain('no readable dates');
     expect(parse('Player,Unique ID,Expires\nA,1,\nB,2,N/A').report.warnings.join()).toContain('no readable dates (for example "N/A")');
   });
-  it('uses the first of the two Expires and Nation columns', () =>
-    expect(parse('Player,Unique ID,Nation,Expires,Nation,Expires\nA,1,GER,30/6/2027,Germany,30/6/2026').players[0])
-      .toMatchObject({ contractExpiry: '2027-06-30', nationality: 'GER' }));
+  it('uses the first of two Expires columns with equally many dates', () =>
+    expect(parse('Player,Unique ID,Expires,Expires\nA,1,30/6/2027,30/6/2026').players[0])
+      .toMatchObject({ contractExpiry: '2027-06-30' }));
   it('reports unreadable cells, duplicates and missing ids', () => {
     const warnings = parse('Name,UID,Passing\nA,1,11-Sep\nB,2,12\nB,2,12').report.warnings.join(' ');
     expect(warnings).toContain('"11-Sep"');

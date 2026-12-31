@@ -75,5 +75,9 @@ export function slotFit(player: Player, slot: CompiledSlot, config: EngineConfig
   };
 }
 
+/** Plays here or in a related position, weighing both phases. The margin absorbs rounding: 0.35 * 6 + 0.65 * 6 can exceed 6. */
+export const isSuited = (fit: SlotFit, { natural, related }: EngineConfig['position']): boolean =>
+  fit.penalty <= Math.max(natural, related) + 1e-9;
+
 export const isNatural = (player: Player, slot: CompiledSlot): boolean =>
   player.positions.includes(slot.ipSlot) || player.positions.includes(slot.oopSlot);

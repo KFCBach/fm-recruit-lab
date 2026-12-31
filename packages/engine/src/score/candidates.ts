@@ -3,8 +3,7 @@ import type { SquadPlan } from '../optimise/bestXI';
 import { moneyMid, weeklyWage } from '../parse/money';
 import type { Player } from '../types';
 import { contractEnding } from './need';
-import { positionPenalty } from './position';
-import { slotFit, type CompiledSlot, type SlotFit } from './slotFit';
+import { isSuited, slotFit, type CompiledSlot, type SlotFit } from './slotFit';
 
 export interface Budget {
   /** null = no limit set, so cost is not penalised. */
@@ -111,10 +110,6 @@ export function rateCandidate(
   };
 }
 
-const playable = (player: Player, slot: CompiledSlot, config: EngineConfig['position']): boolean =>
-  Math.max(positionPenalty(player, slot.ipSlot, config), positionPenalty(player, slot.oopSlot, config))
-    <= Math.max(config.natural, config.related);
-
 const within = (value: number | null, limit: number | null): boolean =>
   value === null || limit === null || value <= limit;
 
@@ -149,9 +144,8 @@ export function rankCandidates(
       return { player, cost };
     });
   return slots.map((slot, index) => {
-    const rated = pool.filter(({ player }) => playable(player, slot, config.position))
-      .map(({ player, cost }) => rateCandidate(player, slot, index, plan, cost, config))
-      .filter((r) => within(r.fit.high - r.fit.low, filter.maxFitRange));
+    const rated = pool.map(({ player, cost }) => rateCandidate(player, slot, index, plan, cost, config))
+      .filter((r) => isSuited(r.fit, config.position) && within(r.fit.high - r.fit.low, filter.maxFitRange));
     return {
       slotId: slot.id,
       starters: top(rated.filter((r) => r.deltaXI > 0), config.candidates.topN),

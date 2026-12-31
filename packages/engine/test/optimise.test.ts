@@ -65,6 +65,12 @@ describe('planSquad', () => {
     expect(ids(first.fringe)).toEqual(['st', 'dc4']);
     expect(ids(first.backups)).toEqual(['dc3', 'dc4']);
   });
+  it('names nobody rather than an outfielder in goal, who stays available as cover', () => {
+    const goal = compileTactic({ id: 't', name: 't', styleId: null, slots: [tacticSlot('GK', 'GK', 'ip', 'oop'), tacticSlot('DC', 'DC', 'ip', 'oop')] }, roles);
+    const [keeper, back] = planSquad(goal, [player('a', ['DC'], { a: exact(15) }), player('b', ['DC'], { a: exact(9) })], DEFAULT_CONFIG).slots;
+    expect(keeper!.starter).toBeNull();
+    expect([back!.starter, back!.backups[0]].map((r) => r?.player.uid)).toEqual(['a', 'b']);
+  });
   it('sorts backups best first', () => {
     for (const s of plan.slots) {
       const fits = s.backups.map((b) => b.fit.mid);

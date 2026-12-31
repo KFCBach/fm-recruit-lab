@@ -70,7 +70,10 @@ export function analyseMoneyball(input: AnalysisInput, stats: readonly StatDef[]
     throw new Error('Moneyball needs match stats. Add Minutes and the stat columns to your FM27 view, export again, then import the new file.');
   }
   const unratedOwn = new Set(input.squad.filter((p) => !rated(p)).map((p) => p.uid));
-  const league = input.league.filter((p) => rated(p) && !unratedOwn.has(p.uid));
+  // FM27 shows interest only on shortlists, and that copy is dropped when it has no minutes.
+  const interest = new Map(input.shortlist.map((p) => [p.uid, p.interest]));
+  const league = input.league.filter((p) => rated(p) && !unratedOwn.has(p.uid))
+    .map((p) => ({ ...p, interest: p.interest ?? interest.get(p.uid) }));
   const shortlist = input.shortlist.filter((p) => rated(p) && !unratedOwn.has(p.uid));
 
   const positionOf = (slot: Slot): StatPosition => positions.find((p) => p.slots.includes(slot))!;

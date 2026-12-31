@@ -12,13 +12,15 @@ type StoreName = 'tactics' | 'roles' | 'datasets';
 type Database = IDBPDatabase<Schema>;
 
 export const DEFAULT_SETTINGS: Settings = {
-  mode: 'scouted', ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, currency: '€', gameDate: null,
+  mode: 'scouted', ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, gameDate: null,
   activeTacticId: null, config: DEFAULT_CONFIG,
 };
 
 /** Data saved by an older version of the app may not fit any more, so it is checked when read. */
 function repairSettings(saved: Settings): Settings {
-  const config = configSchema.safeParse({ ...DEFAULT_CONFIG, ...saved.config });
+  const sections = Object.entries(DEFAULT_CONFIG).map(([key, defaults]) =>
+    [key, { ...defaults, ...saved.config?.[key as keyof typeof DEFAULT_CONFIG] }]);
+  const config = configSchema.safeParse(Object.fromEntries(sections));
   return {
     ...DEFAULT_SETTINGS, ...saved,
     ambition: AMBITIONS.includes(saved.ambition) ? saved.ambition : DEFAULT_SETTINGS.ambition,
@@ -32,10 +34,6 @@ function collection<T extends { id: string }>(
 ): Collection<T> {
   return {
     list: async () => ((await db.getAll(name)) as unknown[]).filter(isValid),
-    get: async (id) => {
-      const item: unknown = await db.get(name, id);
-      return isValid(item) ? item : null;
-    },
     put: async (item) => { await db.put(name, item as unknown as Schema[StoreName]['value']); },
     remove: (id) => db.delete(name, id),
   };

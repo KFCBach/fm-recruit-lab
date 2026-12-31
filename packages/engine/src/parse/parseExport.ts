@@ -10,14 +10,11 @@ import { parsePositions } from './positions';
 export interface ParseOptions {
   attributes: readonly AttributeDef[];
   stats?: readonly StatDef[];
-  /** Overrides date-order detection for contract dates. */
-  dateOrder?: DateOrder;
 }
 
 export interface ParseReport {
   format: 'csv' | 'html';
   delimiter: Delimiter | null;
-  rowCount: number;
   /** Display names, ready to show to the user. */
   missingAttributes: string[];
   missingFields: string[];
@@ -121,15 +118,12 @@ function readPlayer(
     age,
     club: freeAgent ? null : club,
     freeAgent,
-    division: textOrNull(cell('division')),
-    nationality: textOrNull(cell('nationality')),
     positions: parsePositions(cell('positions')),
     positionsRaw: cell('positions'),
     transferValue: parseMoney(cell('transferValue')),
     wage,
     contractExpiry: parseDate(cell('contractExpiry'), dateOrder),
     interest: textOrNull(cell('interest')),
-    averageRating: numberOrNull(cell('averageRating')),
     attributes: readAttributes(row, map, defs, onBad),
     stats: readStats(row, map),
   };
@@ -172,7 +166,7 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
   let expiry = map.fields.contractExpiry;
   if (expiry !== undefined) map.fields.contractExpiry = expiry = fullestDateColumn(headers, body, expiry);
   const expiryCells = expiry === undefined ? [] : body.map((r) => r[expiry] ?? '');
-  const dateOrder = options.dateOrder ?? detectDateOrder(expiryCells);
+  const dateOrder = detectDateOrder(expiryCells);
   const bad: string[] = [];
   const parsed = body.flatMap((r) =>
     readPlayer(r, map, options.attributes, dateOrder, (c) => bad.push(c)) ?? []);
@@ -180,7 +174,7 @@ export function parseExport(input: string, options: ParseOptions): ParseResult {
   return {
     players,
     report: {
-      format, delimiter, rowCount: body.length,
+      format, delimiter,
       missingAttributes: options.attributes.filter((a) => map.attributes[a.id] === undefined).map((a) => a.name),
       missingFields: (Object.keys(FIELD_ALIASES) as FieldId[])
         // FM27 offers interest only on shortlists, so its absence is normal.

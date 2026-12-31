@@ -37,6 +37,10 @@ describe('analyseMoneyball', () => {
     expect(find(a, 'injured')).toBeUndefined();
     expect(a.warnings.join(' ')).toMatch(/1 squad player.*left out/);
   });
+  it('keeps the interest from a shortlist copy without minutes', () => {
+    const a = run(squad, [player('l39', ['ST'], {}, { interest: 'Interested' })], league);
+    expect(find(a, 'l39')!.player.interest).toBe('Interested');
+  });
   it('gives search targets as real stat values', () => {
     const line = run(squad, [], league).slots[1]!.profile.lines[0]!;
     expect(line.attribute).toBe('xg');

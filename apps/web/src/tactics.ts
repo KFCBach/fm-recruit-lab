@@ -21,6 +21,12 @@ export function moveSlot(slot: TacticSlot, phase: Phase, to: Slot, roles: readon
     : { ...slot, oopSlot: to, oopRole: keepOrReplaceRole(slot.oopRole, roles, 'OOP', to) };
 }
 
+/** For a role about to be deleted or restored: slots that can no longer use it get another one. */
+export function withoutRole(tactic: Tactic, id: string, roles: readonly Role[]): Tactic {
+  if (!tactic.slots.some((s) => s.ipRole === id || s.oopRole === id)) return tactic;
+  return { ...tactic, slots: tactic.slots.map((s) => moveSlot(moveSlot(s, 'IP', s.ipSlot, roles), 'OOP', s.oopSlot, roles)) };
+}
+
 /** Labels such as "DC 2", numbered from the left when a position is used more than once. */
 export function slotLabels(tactic: Tactic): Record<string, string> {
   const count = (slot: Slot): number => tactic.slots.filter((s) => s.ipSlot === slot).length;
