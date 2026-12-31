@@ -34,7 +34,13 @@ function collection<T extends { id: string }>(
 ): Collection<T> {
   return {
     list: async () => ((await db.getAll(name)) as unknown[]).filter(isValid),
-    put: async (item) => { await db.put(name, item as unknown as Schema[StoreName]['value']); },
+    put: async (item) => {
+      const change = db.transaction(name, 'readwrite');
+      const saved = change.store.put(item as unknown as Schema[StoreName]['value']);
+      // Without this the save waits for the page to be idle, and is lost if the page closes first.
+      change.commit();
+      await Promise.all([saved, change.done]);
+    },
     remove: (id) => db.delete(name, id),
   };
 }
@@ -59,6 +65,11 @@ export async function openIndexedDbStorage(name = 'fm-recruit-lab'): Promise<Sto
       const saved = await db.get('settings', 'main');
       return saved ? repairSettings(saved) : null;
     },
-    saveSettings: async (settings) => { await db.put('settings', settings, 'main'); },
+    saveSettings: async (settings) => {
+      const change = db.transaction('settings', 'readwrite');
+      const saved = change.store.put(settings, 'main');
+      change.commit();
+      await Promise.all([saved, change.done]);
+    },
   };
 }
