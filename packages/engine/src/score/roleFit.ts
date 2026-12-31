@@ -22,18 +22,34 @@ export const attributeOf = (player: Player, id: AttributeId): AttributeValue =>
 
 export const midpoint = (v: AttributeValue): number => (v.low + v.high) / 2;
 
+/** In combined mode a player may have no match stats ("0:npxg90"). Their attributes then carry the full weight. */
+const counts = (player: Player, id: AttributeId): boolean => id in player.attributes || !id.includes(':');
+
 /** Weighted mean of normalised attributes. */
 export function roleFit(player: Player, shares: WeightShares): FitRange {
   let low = 0;
   let high = 0;
+  let used = 0;
   for (const [id, share] of shares) {
+    if (!counts(player, id)) continue;
     const value = attributeOf(player, id);
+    used += share;
     low += share * normalise(value.low);
     high += share * normalise(value.high);
   }
-  return { low, mid: (low + high) / 2, high };
+  if (shares.length === 0) return { low: 0, mid: 0, high: 0 };
+  if (used === 0) return { low: 0, mid: 50, high: 100 };
+  return { low: low / used, mid: (low + high) / 2 / used, high: high / used };
 }
 
 /** Share of the weight that has been scouted at all, 0-1. */
-export const coverage = (player: Player, shares: WeightShares): number =>
-  shares.reduce((sum, [id, share]) => sum + (attributeOf(player, id).known ? share : 0), 0);
+export function coverage(player: Player, shares: WeightShares): number {
+  let known = 0;
+  let used = 0;
+  for (const [id, share] of shares) {
+    if (!counts(player, id)) continue;
+    used += share;
+    if (attributeOf(player, id).known) known += share;
+  }
+  return used === 0 ? 0 : known / used;
+}

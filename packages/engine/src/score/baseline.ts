@@ -62,7 +62,7 @@ export interface PoolAverage {
   fit: number;
   ip: number;
   oop: number;
-  /** By attribute, or by "position:stat" id in Moneyball mode, where it is the real stat. Null when nobody has a value. */
+  /** By attribute, or by "group:stat" id when stats count, where it is the real stat. Null when nobody has a value. */
   values: Record<AttributeId, number | null>;
 }
 
@@ -70,7 +70,7 @@ export function poolAverage(slot: CompiledSlot, pool: readonly Player[], config:
   const fits = pool.map((p) => slotFit(p, slot, config));
   const valueOf = (p: Player, id: AttributeId): number | undefined => {
     const stat = id.split(':')[1];
-    if (stat) return p.stats?.[stat];
+    if (stat) return id in p.attributes ? p.stats?.[stat] : undefined;
     const value = attributeOf(p, id);
     return value.known ? midpoint(value) : undefined;
   };

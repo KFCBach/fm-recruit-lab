@@ -23,7 +23,8 @@ const statFile = statFileSchema.parse(statsJson);
 
 export const ATTRIBUTES: AttributeDef[] = z.object({ attributes: z.array(attributeSchema) }).parse(attributesJson).attributes;
 export const ROLES: Role[] = roleFile.roles.map(withWeights);
-export const STATS: StatDef[] = statFile.stats;
+/** `menu` and `column` say where FM27 lists the stat. */
+export const STATS: (StatDef & { menu: string; column: string })[] = statFile.stats;
 export const STAT_POSITIONS: StatPosition[] = statFile.positions.map(withWeights);
 export const ROLE_SOURCE = { status: roleFile.status, note: roleFile.note, url: roleFile.source, retrieved: roleFile.retrieved };
 export const STYLES: StylePreset[] = z.object({ styles: z.array(styleSchema) }).parse(stylesJson).styles;

@@ -21,8 +21,8 @@ export interface Dataset {
 export interface TrackedPlayer { uid: string; name: string; detail: string; list: 'scouting' | 'trial' }
 
 export interface Settings {
-  /** Rate players on scouted attributes or on match stats alone. */
-  mode: 'scouted' | 'moneyball';
+  /** Rate players on scouted attributes, on match stats alone, or on both. */
+  mode: 'scouted' | 'moneyball' | 'combined';
   ambition: Ambition;
   budget: Budget;
   gameDate: string | null;

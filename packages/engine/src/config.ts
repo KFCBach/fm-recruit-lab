@@ -35,6 +35,8 @@ export interface EngineConfig {
   };
   profile: { size: number };
   moneyball: {
+    /** Share of the fit that comes from match stats in combined mode, 0-1. Attributes get the rest. */
+    statWeight: number;
     /** Below this many minutes a player is not rated. */
     minMinutes: number;
     /** Minutes at which a stat counts half its own value and half the position's median. */
@@ -85,7 +87,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
     contractMonths: 12, contractPoints: 4,
   },
   profile: { size: 6 },
-  moneyball: { minMinutes: 90, priorMinutes: 270, maxDoubt: 40 },
+  moneyball: { statWeight: 0.4, minMinutes: 90, priorMinutes: 270, maxDoubt: 40 },
   candidates: {
     uncertaintyWeight: 0.15, valueWeight: 3, wageWeight: 3, overBudgetWeight: 20,
     maxCostPenalty: 30, notForSalePenalty: 5, unknownCostPenalty: 2, depthWeight: 0.3,

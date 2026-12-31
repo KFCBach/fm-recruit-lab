@@ -1,10 +1,14 @@
 import { ATTRIBUTES, STATS } from '@fmrl/data';
-import type { AttributeValue, CandidateFlag, Money, Player } from '@fmrl/engine';
+import type { AttributeValue, CandidateFlag, Money, Player, Settings } from '@fmrl/engine';
 
 const NAMES = new Map([...ATTRIBUTES, ...STATS].map((a) => [a.id, a.name]));
 export const attributeName = (id: string): string => NAMES.get(id) ?? id;
 
-/** Moneyball ids look like "ST:npxg90". Returns the stat id, or null for an attribute. */
+export const MODE_TEXT: Record<Settings['mode'], string> = {
+  scouted: 'Attributes', combined: 'Attributes and stats', moneyball: 'Match stats',
+};
+
+/** Stat ids look like "ST:npxg90". Returns the stat id, or null for an attribute. */
 export const statId = (id: string): string | null => id.split(':')[1] ?? null;
 
 export const fit = (n: number): string => n.toFixed(1);
@@ -32,3 +36,7 @@ export const gapLevel = (value: number, target: number): Level =>
   (value >= target ? 'good' : value >= target - 5 ? 'warn' : 'bad');
 export const LEVEL_FILL: Record<Level, string> = { good: 'bg-good', warn: 'bg-warn', bad: 'bg-bad' };
 export const LEVEL_TEXT: Record<Level, string> = { good: 'text-good', warn: 'text-warn', bad: 'text-bad' };
+
+/** In combined mode, true for a player without enough minutes for their stats to count. */
+export const attributesOnly = (p: Player, mode: Settings['mode']): boolean =>
+  mode === 'combined' && !Object.keys(p.attributes).some((id) => statId(id));

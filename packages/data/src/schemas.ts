@@ -23,7 +23,7 @@ export const roleFileSchema = z.object({
 });
 
 export const statFileSchema = z.object({
-  stats: z.array(z.object({ id, name: id, headers: z.array(id).min(1) })),
+  stats: z.array(z.object({ id, name: id, menu: id, column: id, headers: z.array(id).min(1) })),
   positions: z.array(seedRoleSchema.omit({ phase: true })),
 });
 
@@ -57,7 +57,7 @@ export const configSchema: z.ZodType<EngineConfig> = z.object({
     backupWeight: weight, ageThreshold: z.number().min(0), agePoints: points, agePointsPerExtraYear: points,
     contractMonths: z.number().min(0), contractPoints: points,
   }),
-  moneyball: z.object({ minMinutes: z.number().min(0), priorMinutes: z.number().min(1), maxDoubt: z.number().min(0).max(100) }),
+  moneyball: z.object({ statWeight: z.number().min(0).max(1), minMinutes: z.number().min(0), priorMinutes: z.number().min(1), maxDoubt: z.number().min(0).max(100) }),
   profile: z.object({ size: z.number().int().min(1).max(20) }),
   candidates: z.object({
     uncertaintyWeight: weight, valueWeight: points, wageWeight: points, overBudgetWeight: points,

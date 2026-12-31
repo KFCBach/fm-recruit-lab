@@ -72,6 +72,13 @@ of the players behind the target.
 - Which stats count where is in `packages/data/json/stats.json`: key 3, useful 1. These weights are a judgement, not measured.
 - League strength is not adjusted for, so stats from a weaker league look better than they are.
 
+## Combined mode
+`analyseCombined` mixes both: `fit = (1 - statWeight) * attribute fit + statWeight * stat fit`, 60% and 40% by default, before the
+position penalty. Roles and style set the attribute weights, positions set the stat weights.
+- Players under `minMinutes` stay in and are rated on attributes alone, so free agents can be compared too.
+- Percentiles spread far wider than attribute fits. To keep 40% meaning 40%, a stat better than 80% of the pool is worth the
+  attribute fit that is better than 80% of the pool. Few minutes add doubt as in Moneyball mode.
+
 ## Limits
 - Amounts in different currencies are not converted. `analyse` warns when files mix them.
 - A player is a free agent if the club cell says so ("Free Agent", "No Club"...) or is blank with no wage shown.

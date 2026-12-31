@@ -14,18 +14,18 @@ export interface StatPosition {
 }
 
 type Settings = EngineConfig['moneyball'];
-interface Pool { median: number; sorted: number[] }
+export interface Pool { median: number; sorted: number[] }
 
-const statOf = (p: Player, id: string): number | undefined => p.stats?.[id];
-const minutesOf = (p: Player): number => statOf(p, 'minutes') ?? 0;
-const doubt = (p: Player, s: Settings): number => s.priorMinutes / (minutesOf(p) + s.priorMinutes);
+export const statOf = (p: Player, id: string): number | undefined => p.stats?.[id];
+export const minutesOf = (p: Player): number => statOf(p, 'minutes') ?? 0;
+export const doubt = (p: Player, s: Settings): number => s.priorMinutes / (minutesOf(p) + s.priorMinutes);
 
 /** Few minutes pull a stat towards the position's median. */
-const steady = (p: Player, value: number, median: number, s: Settings): number =>
+export const steady = (p: Player, value: number, median: number, s: Settings): number =>
   value + (median - value) * doubt(p, s);
 
 /** Share of the pool below the value, counting ties as half. */
-function rank(sorted: readonly number[], value: number): number {
+export function rank(sorted: readonly number[], value: number): number {
   const first = (test: (n: number) => boolean): number => {
     let [low, high] = [0, sorted.length];
     while (low < high) {
@@ -38,7 +38,7 @@ function rank(sorted: readonly number[], value: number): number {
   return (first((n) => n >= value) + first((n) => n > value)) / 2 / sorted.length;
 }
 
-function buildPool(players: readonly Player[], id: string, s: Settings): Pool | null {
+export function buildPool(players: readonly Player[], id: string, s: Settings): Pool | null {
   const having = players.filter((p) => statOf(p, id) !== undefined);
   if (having.length === 0) return null;
   const median = percentile(having.map((p) => statOf(p, id)!), 50);

@@ -1,4 +1,5 @@
-import type { Dataset, DatasetKind, DataSource, Player } from '@fmrl/engine';
+import { STATS } from '@fmrl/data';
+import type { Dataset, DatasetKind, DataSource, Player, Settings } from '@fmrl/engine';
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { useApp } from '../state';
 import { fileSource, sampleSource } from '../storage/sources';
@@ -13,12 +14,13 @@ const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
 ];
 const PREVIEW_ROWS = 50;
 
-function missingNotes({ report }: Dataset, moneyball: boolean): string[] {
+function missingNotes({ report }: Dataset, mode: Settings['mode']): string[] {
+  const [stats, attributes] = [mode !== 'scouted', mode !== 'moneyball'];
   const list = (names: string[]): string => names.join(', ');
   return [
-    ...(moneyball && !report.missingStats ? ['Import this file again to read its match stats for Moneyball.'] : []),
-    ...(moneyball && report.missingStats?.length ? [`Stat columns not in this file: ${list(report.missingStats)}.`] : []),
-    ...(!moneyball && report.missingAttributes.length > 0 ? [`Attributes not in this file, counted as unscouted: ${list(report.missingAttributes)}.`] : []),
+    ...(stats && !report.missingStats ? ['Import this file again to read its match stats.'] : []),
+    ...(stats && report.missingStats?.length ? [`Stat columns not in this file: ${list(report.missingStats)}.`] : []),
+    ...(attributes && report.missingAttributes.length > 0 ? [`Attributes not in this file, counted as unscouted: ${list(report.missingAttributes)}.`] : []),
     ...(report.missingFields.length > 0 ? [`Columns not in this file: ${list(report.missingFields)}.`] : []),
     ...report.warnings,
   ];
@@ -90,12 +92,37 @@ function DropZone({ id, title, help }: (typeof KINDS)[number]): ReactNode {
       {dataset && (
         <div className="mt-3">
           <p className="mb-2 text-sm"><strong className="block text-2xl">{dataset.players.length} players</strong> from {dataset.fileName}</p>
-          <Notes items={missingNotes(dataset, settings.mode === 'moneyball')} />
+          <Notes items={missingNotes(dataset, settings.mode)} />
           <Preview dataset={dataset} />
         </div>
       )}
       {!dataset && <Button className="mt-3" disabled={busy} onClick={() => void load(sampleSource(id))}>Use sample</Button>}
     </section>
+  );
+}
+
+const VIEWS_URL = 'https://github.com/ElectroHugin/FM-View-Exporter/tree/HEAD/views/fm27';
+const STAT_MENUS = [...new Set(STATS.map((s) => s.menu))];
+
+function ColumnGuide(): ReactNode {
+  return (
+    <details className="panel mt-4">
+      <summary className="cursor-pointer py-2.5 font-medium">Columns to add in FM27</summary>
+      <ol className="mt-2 max-w-prose list-decimal space-y-2 pl-5 text-sm">
+        <li>Import the <a className="text-accent underline" href={VIEWS_URL} target="_blank" rel="noreferrer">ready-made view</a> for your squad, Player Database and shortlist screens. It has every attribute, plus position, age, club, value and wage.</li>
+        <li>On each screen, right-click a column header, choose <em>Insert Column</em> and add <strong>Contract &gt; General &gt; Contract Expiry Date</strong>.</li>
+        <li>To count match stats too, add the {STATS.length} columns below the same way. Then save the view, so you only do this once.</li>
+      </ol>
+      <div className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {STAT_MENUS.map((menu) => (
+          <section key={menu}>
+            <h3 className="mb-1 font-medium">{menu}</h3>
+            <ul className="list-disc pl-5 text-muted">{STATS.filter((s) => s.menu === menu).map((s) => <li key={s.id}>{s.column}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-muted">On the Player Database, <em>Stats (General) &gt; General</em> is called <em>Stats &gt; General</em>. Free agents often have no stats: that is fine, they are rated on attributes.</p>
+    </details>
   );
 }
 
@@ -107,6 +134,7 @@ export function ImportScreen(): ReactNode {
         Export lists from Football Manager 27 with FM27 Exporter (F8) or FM View Exporter (F9), then add them here. Files stay in this browser.
       </PageTitle>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">{KINDS.map((k) => <DropZone key={k.id} {...k} />)}</div>
+      <ColumnGuide />
       {datasets.squad && <p className="mt-6"><a href="#tactic" className="font-medium text-accent underline">Next: choose your tactic</a></p>}
     </>
   );

@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ATTRIBUTES, FORMATIONS, importTactic, mergeRoles, ROLES, STAT_POSITIONS, STATS, STYLES } from '@fmrl/data';
 import {
-  AMBITIONS, analyse, analyseMoneyball, DEFAULT_CONFIG, NO_FILTER, parseDate, parseExport, parseMoney,
+  AMBITIONS, analyse, analyseCombined, analyseMoneyball, DEFAULT_CONFIG, NO_FILTER, parseDate, parseExport, parseMoney,
   type AnalysisInput, type DataSource, type Player, type Role, type Tactic,
 } from '@fmrl/engine';
 import { importSummary, renderAnalysis } from './report';
@@ -22,6 +22,7 @@ const HELP = `Usage: pnpm cli --squad <file> [options]
   --date <yyyy-mm-dd>  In-game date, used for contract risk.
   --slots <n>          How many of the neediest slots to detail. Default 3.
   --top <n>            Candidates per slot. Default 5.
+  --combined           Rate players on attributes and match stats together.
   --moneyball          Rate players on match stats alone. Needs Minutes and stat columns.
   --json               Print the full analysis as JSON.`;
 
@@ -79,7 +80,7 @@ async function main(argv: string[]): Promise<void> {
       squad: text, league: text, shortlist: text, style: text, budget: text, wages: text, date: text,
       tactic: { ...text, default: '4-2-3-1' }, ambition: { ...text, default: 'midTable' },
       slots: { ...text, default: '3' }, top: { ...text, default: '5' },
-      moneyball: { type: 'boolean', default: false }, 'include-league': { type: 'boolean', default: false },
+      combined: { type: 'boolean', default: false }, moneyball: { type: 'boolean', default: false }, 'include-league': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false }, help: { type: 'boolean', default: false },
     },
   });
@@ -103,7 +104,8 @@ async function main(argv: string[]): Promise<void> {
     filter: { ...NO_FILTER, includeLeague: v['include-league'] },
     config: { ...DEFAULT_CONFIG, candidates: { ...DEFAULT_CONFIG.candidates, topN: Math.max(top, DEFAULT_CONFIG.candidates.topN) } },
   };
-  const result = v.moneyball ? analyseMoneyball(input, STATS, STAT_POSITIONS) : analyse(input);
+  const result = v.moneyball ? analyseMoneyball(input, STATS, STAT_POSITIONS)
+    : v.combined ? analyseCombined(input, STAT_POSITIONS) : analyse(input);
   console.log(v.json ? JSON.stringify(result, null, 2)
     : renderAnalysis(result, [...ATTRIBUTES, ...STATS], count('slots', v.slots), top));
 }

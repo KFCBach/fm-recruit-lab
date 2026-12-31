@@ -54,3 +54,16 @@ test('a custom role can be made and deleted, and data survives a reload', async 
   await go(page, 'squad');
   await expect(page.getByRole('heading', { name: 'Where to strengthen' })).toBeVisible();
 });
+
+test('attributes and stats can be combined', async ({ page }) => {
+  await go(page, 'import');
+  await page.getByText('Columns to add in FM27').click();
+  await expect(page.getByText('Non Penalty Expected Goals per 90')).toBeVisible();
+  await go(page, 'settings');
+  await page.getByLabel('Rate players on').selectOption({ label: 'Attributes and stats' });
+  await go(page, 'recruit');
+  await page.getByRole('button', { name: 'Compare with starter' }).first().click();
+  const table = page.getByRole('table').first();
+  await expect(table.getByRole('row').filter({ hasText: /per 90|%/ }).first()).toBeVisible();
+  await expect(table.getByText(/^In possession:/)).toBeVisible();
+});

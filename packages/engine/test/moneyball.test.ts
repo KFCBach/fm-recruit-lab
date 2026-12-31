@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analyseMoneyball, DEFAULT_CONFIG, NO_FILTER, parseExport, type Player, type Slot, type StatPosition } from '../src';
-import { player } from './helpers';
+import { analyseCombined, analyseMoneyball, DEFAULT_CONFIG, NO_FILTER, parseExport, type Player, type Slot, type StatPosition } from '../src';
+import { exact, player, role } from './helpers';
 
 const stats = [{ id: 'minutes', name: 'Minutes', headers: ['Minutes'] }, { id: 'xg', name: 'xG', headers: ['xG/90'] }];
 const positions: StatPosition[] = [
@@ -58,6 +58,24 @@ describe('analyseMoneyball', () => {
     expect(() => run([player('a', ['ST'])])).toThrow(/Minutes/);
     expect(() => run([player('a', ['ST'], {}, { stats: { minutes: 900 } })])).toThrow(/xG\/90/);
   });
+});
+
+it('combined mode puts stats on the attribute scale, so 40% means 40%', () => {
+  const both = (uid: string, a: number, xg: number | null) => player(uid, ['ST'], { a: exact(a) }, { stats: xg === null ? {} : { xg, minutes: 1e9 } });
+  const pool = Array.from({ length: 19 }, (_, i) => both(`l${i}`, i + 2, i));
+  const roles = [role('ip', 'IP', ['ST', 'GK'], { a: 1 }), role('oop', 'OOP', ['ST', 'GK'], { a: 1 })];
+  const tactic = { id: 't', name: 't', styleId: null, slots: slots.map((s) => ({ ...s, ipRole: 'ip', oopRole: 'oop' })) };
+  const own = Array.from({ length: 11 }, (_, i) => both(`s${i}`, 2, 0));
+  const result = analyseCombined({
+    squad: own, league: pool, shortlist: [both('stats', 11, 18), both('level', 11, 9), both('free', 11, null)], tactic, roles, styles: [], ambition: 'midTable',
+    budget: { transfer: null, weeklyWage: null }, gameDate: null, config: { ...DEFAULT_CONFIG, candidates: { ...DEFAULT_CONFIG.candidates, topN: 100 } },
+  }, positions);
+  const fit = (uid: string) => find(result, uid)!.fit.mid;
+  const attributes = (10 / 19) * 100;
+  expect(fit('free')).toBeCloseTo(attributes, 5);
+  expect(fit('level')).toBeCloseTo(attributes, 0);
+  expect(fit('stats')).toBeGreaterThan(0.6 * attributes + 0.4 * 95);
+  expect(fit('stats')).toBeLessThanOrEqual(0.6 * attributes + 0.4 * 100);
 });
 
 it('parses stat cells', () => {

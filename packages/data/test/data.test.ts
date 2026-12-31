@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { analyse, analyseMoneyball, compileTactic, DEFAULT_CONFIG, parseExport, SLOTS, validateTactic } from '@fmrl/engine';
+import { analyse, analyseCombined, analyseMoneyball, compileTactic, DEFAULT_CONFIG, parseExport, SLOTS, validateTactic } from '@fmrl/engine';
 import { describe, expect, it } from 'vitest';
 import { ATTRIBUTES, configSchema, exportTactic, FORMATIONS, importTactic, ROLE_SOURCE, ROLES, STAT_POSITIONS, STATS, STYLES } from '../src';
 
@@ -69,6 +69,37 @@ describe('fixtures', () => {
     for (const s of result.slots) {
       expect(s.profile.lines.every((l) => STATS.some((d) => d.id === l.attribute))).toBe(true);
       for (const c of [...s.candidates.starters, ...s.candidates.depth]) expect(c.player.stats?.minutes).toBeGreaterThanOrEqual(90);
+    }
+  });
+  const combined = (statWeight: number) => analyseCombined({
+    squad: squad.players, league: league.players, shortlist: shortlist.players, tactic: FORMATIONS[0]!, roles: ROLES, styles: STYLES,
+    ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, gameDate: '2027-01-10',
+    config: { ...DEFAULT_CONFIG, moneyball: { ...DEFAULT_CONFIG.moneyball, statWeight } },
+  }, STAT_POSITIONS);
+  const scouted = analyse({
+    squad: squad.players, league: league.players, shortlist: shortlist.players, tactic: FORMATIONS[0]!, roles: ROLES, styles: STYLES,
+    ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, gameDate: '2027-01-10', config: DEFAULT_CONFIG,
+  });
+  const fits = (a: typeof scouted) => new Map(a.slots.flatMap((s) => [...s.candidates.starters, ...s.candidates.depth].map((c) => [`${s.slot.id}/${c.player.uid}`, c] as const)));
+  it('combined mode with no stat weight equals attributes alone', () => {
+    const [mine, plain] = [combined(0), scouted];
+    mine.slots.forEach((s, i) => {
+      expect(s.need.total).toBeCloseTo(plain.slots[i]!.need.total, 8);
+      expect(s.depth.starter!.fit.mid).toBeCloseTo(plain.slots[i]!.depth.starter!.fit.mid, 8);
+    });
+  });
+  it('combined mode rates players without minutes on attributes alone, exactly as before', () => {
+    const [mine, plain] = [fits(combined(0.4)), fits(scouted)];
+    const both = [...mine].flatMap(([key, c]) => (plain.has(key) ? [[c, plain.get(key)!] as const] : []));
+    const without = both.filter(([c]) => (c.player.stats?.minutes ?? 0) < 90);
+    expect(without.length).toBeGreaterThan(0);
+    for (const [a, b] of without) expect(a.fit.mid).toBeCloseTo(b.fit.mid, 8);
+    expect(both.some(([a, b]) => Math.abs(a.fit.mid - b.fit.mid) > 1)).toBe(true);
+  });
+  it('combined mode gives stats 40% of the weight and shows real stat values', () => {
+    for (const s of combined(0.4).slots) {
+      expect(s.slot.combined.filter(([id]) => id.includes(':')).reduce((sum, [, w]) => sum + w, 0)).toBeCloseTo(0.4, 8);
+      for (const l of s.profile.lines) expect([...ATTRIBUTES, ...STATS].map((d) => d.id)).toContain(l.attribute);
     }
   });
   it('stat positions cover every slot exactly once and use known stats', () => {

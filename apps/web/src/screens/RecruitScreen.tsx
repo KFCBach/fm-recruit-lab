@@ -5,7 +5,7 @@ import { slotLabels } from '../tactics';
 import { toggleTracked } from '../tracked';
 import { RangeBar, RangeLegend, Tile } from '../ui/charts';
 import { Button, Check, CopyButton, Notes, NumberField, PageTitle } from '../ui/controls';
-import { attributeName, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText, withCurrency } from '../ui/format';
+import { attributeName, attributesOnly, attributeText, clubText, dateText, feeText, fit, FLAG_TEXT, LEVEL_TEXT, signed, statId, wageText, withCurrency } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 
 const slotFromHash = (): string | null => window.location.hash.split('/')[1] ?? null;
@@ -135,7 +135,8 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
   const [open, setOpen] = useState(false);
   const { player, fit: f, flags } = candidate;
   const starts = candidate.deltaXI > 0;
-  const moneyball = useApp().settings.mode === 'moneyball';
+  const { mode } = useApp().settings;
+  const moneyball = mode === 'moneyball';
   const notes = flags.flatMap((flag) => (flag === 'freeAgent' || flag === 'contractEnding' ? [] : [moneyball && flag === 'scoutFurther' ? 'Few minutes or missing stats' : FLAG_TEXT[flag]]));
   return (
     <li className="panel">
@@ -144,6 +145,7 @@ function CandidateCard({ report, candidate, rank }: { report: SlotReport; candid
           <h3 className="text-lg"><span className="text-muted">{rank}.</span> {player.name}</h3>
           <p className="text-sm text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}, {clubText(player)}</p>
           {player.interest && <p className="text-sm text-muted">Interest in joining: {player.interest}</p>}
+          {attributesOnly(player, mode) && <p className="text-sm text-muted">No match stats, rated on attributes only</p>}
           {flags.includes('contractEnding') && <p className="text-sm font-medium text-good">Contract ends {dateText(player.contractExpiry!)}</p>}
         </div>
         <p className="text-right text-xs text-muted">Score<strong className="block text-2xl text-ink">{fit(candidate.score)}</strong></p>

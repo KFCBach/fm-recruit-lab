@@ -1,10 +1,16 @@
-import { AMBITIONS, DEFAULT_CONFIG, SLOTS, type Ambition, type EngineConfig, type Slot } from '@fmrl/engine';
+import { AMBITIONS, DEFAULT_CONFIG, SLOTS, type Ambition, type EngineConfig, type Settings, type Slot } from '@fmrl/engine';
 import type { ReactNode } from 'react';
 import { useApp } from '../state';
 import { Button, Check, Field, NumberField, PageTitle, Select } from '../ui/controls';
-import { withCurrency } from '../ui/format';
+import { MODE_TEXT, withCurrency } from '../ui/format';
 
 const AMBITION_TEXT: Record<Ambition, string> = { survive: 'Survive', midTable: 'Mid-table', title: 'Promotion or title' };
+
+const MODE_HINT: Record<Settings['mode'], string> = {
+  scouted: 'What your scouts have revealed, for the roles you set.',
+  combined: 'Both together. Players without enough minutes, such as many free agents, count on attributes alone.',
+  moneyball: 'Roles and attributes are ignored. Exports need match stats.',
+};
 
 interface Constant { label: string; hint?: string; get: (c: EngineConfig) => number; set: (c: EngineConfig, n: number) => EngineConfig; min?: number; max?: number; step?: number }
 
@@ -39,7 +45,8 @@ const SECTIONS: readonly { title: string; items: Constant[] }[] = [
     constant('need', 'agePoints', 'Points for age risk', { max: 100 }), constant('need', 'agePointsPerExtraYear', 'Extra points per later year', { max: 100, step: 0.5 }),
     constant('need', 'contractMonths', 'Contract risk within (months)', { max: 60 }), constant('need', 'contractPoints', 'Points for contract risk', { max: 100 }),
   ] },
-  { title: 'Moneyball', items: [
+  { title: 'Match stats', items: [
+    constant('moneyball', 'statWeight', 'Share of the fit from stats (Attributes and stats)', { max: 1, step: 0.05 }),
     constant('moneyball', 'minMinutes', 'Fewest minutes to be rated', { max: 5000 }), constant('moneyball', 'priorMinutes', 'Minutes until stats count half', { min: 1, max: 5000 }),
     constant('moneyball', 'maxDoubt', 'Doubt with no minutes (percentile points)', { max: 100 }),
   ] },
@@ -129,9 +136,9 @@ export function SettingsScreen(): ReactNode {
     <>
       <PageTitle title="Settings" />
       <div className="panel grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Select label="Rate players on" hint={settings.mode === 'moneyball' ? 'Roles and attributes are ignored. Exports need match stats.' : 'What your scouts have revealed, for the roles you set.'}
-          value={settings.mode} options={[{ value: 'scouted', label: 'Scouted attributes' }, { value: 'moneyball', label: 'Match stats (Moneyball)' }]}
-          onChange={(v) => updateSettings({ mode: v === 'moneyball' ? 'moneyball' : 'scouted' })} />
+        <Select label="Rate players on" hint={MODE_HINT[settings.mode]}
+          value={settings.mode} options={Object.entries(MODE_TEXT).map(([value, label]) => ({ value, label }))}
+          onChange={(v) => updateSettings({ mode: v as Settings['mode'] })} />
         <Select label="Ambition" hint="Sets how good a starter has to be." value={settings.ambition}
           options={AMBITIONS.map((a) => ({ value: a, label: AMBITION_TEXT[a] }))} onChange={(v) => updateSettings({ ambition: v as Ambition })} />
         <Field label="In-game date" hint="Exports do not include it. Used for contracts ending soon.">

@@ -5,7 +5,7 @@ import { useApp } from '../state';
 import { slotLabels } from '../tactics';
 import { FitBar, SplitBar, Tile, type Part } from '../ui/charts';
 import { CopyButton, Notes, PageTitle } from '../ui/controls';
-import { attributeName, fit, gapLevel, LEVEL_TEXT, signed, statId } from '../ui/format';
+import { attributeName, attributesOnly, fit, gapLevel, LEVEL_TEXT, signed, statId } from '../ui/format';
 import { NeedsData } from '../ui/NeedsData';
 import { PhaseToggle, Pitch } from '../ui/Pitch';
 
@@ -64,12 +64,14 @@ function OptionCard({ report, option, startsAt }: { report: SlotReport; option: 
   const { player, fit: f } = option;
   const starter = report.depth.starter;
   const { better, worse } = differences(report, option);
+  const { mode } = useApp().settings;
   return (
     <li className="rounded-lg border border-line bg-panel p-3 text-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base">{player.name}</h3>
           <p className="text-muted">{player.age ?? 'Age ?'}, {player.positionsRaw || 'position ?'}</p>
+          {attributesOnly(player, mode) && <p className="text-muted">No match stats, attributes only</p>}
           <p className={`font-medium ${startsAt ? 'text-accent' : 'text-muted'}`}>{startsAt ? `Starts at ${startsAt}` : 'Not in the XI'}</p>
         </div>
         <p className="text-right"><strong className="text-xl">{fit(f.mid)}</strong>{starter && <span className="block text-xs text-muted">{signed(f.mid - starter.fit.mid)} vs starter</span>}</p>
@@ -146,7 +148,7 @@ export function SquadScreen(): ReactNode {
   return (
     <>
       <PageTitle title="Squad report">
-        Best XI for {tactic.name}{settings.mode === 'moneyball' && ' on match stats alone'}, fit scored out of 100. Tap a player to see candidates for that slot.
+        Best XI for {tactic.name}{settings.mode !== 'scouted' && ` on ${settings.mode === 'moneyball' ? 'match stats alone' : 'attributes and match stats'}`}, fit scored out of 100. Tap a player to see candidates for that slot.
       </PageTitle>
       <Notes items={analysis.warnings} />
       <Summary analysis={analysis} labels={labels} />

@@ -42,23 +42,13 @@ FM27 keeps separate views for the squad, Player Database and shortlist screens, 
    **That is enough for Scouted mode**: it has all 47 attributes, Unique ID, Position, Age, Club, Transfer Value and Wage.
 3. On each screen, add *Contract > General > Contract Expiry Date*, used to spot contracts ending soon, yours and your targets'.
    The shortlist view already has *Transfer > Player's Interest*, which the *Interested in joining* filter uses.
-4. For Moneyball mode, right-click a column header, choose *Insert Column* and add these 23:
-
-| Menu | Columns |
-|---|---|
-| Stats (General) > General | Minutes<br>Non Penalty Expected Goals per 90<br>Goals per 90 minutes<br>Expected Assists per 90 minutes<br>Clean Sheets per 90 minutes |
-| Stats > Shots | Shots On Target per 90 minutes<br>Conversion Rate (%) |
-| Stats > Passes | Chances Created per 90 Minutes<br>Open Play Key Passes per 90 Minutes<br>Progressive Passes per 90 minutes<br>Pass Completion Ratio |
-| Stats > Movement | Dribbles Made per 90 minutes |
-| Stats > Crosses | Open Play Crosses completed per 90 minutes |
-| Stats > Tackles and Interceptions | Possession Won per 90 minutes<br>Interceptions per 90 minutes<br>Tackle completion ratio<br>Pressures completed per 90 minutes<br>Clearances per 90 minutes<br>Blocks per 90 minutes |
-| Stats > Aerial Challenges | Headers Won Ratio<br>Headers Won per 90 minutes |
-| Stats > Saves | Expected Goals Prevented per 90 Minutes<br>Save Ratio |
+4. For match stats (*Attributes and stats* or Moneyball mode), right-click a column header, choose *Insert Column* and add the
+   23 columns listed on the app's Import page under *Columns to add in FM27*.
 
 On the Player Database, *Stats (General) > General* is called *Stats > General*.
 Save the view so you only do this once. *Export Current View...* turns it into a file you can back up or share.
 
-Only Player and Position are essential in every file, plus attributes for Scouted mode or Minutes and stats for Moneyball.
+Only Player and Position are essential in every file, plus attributes, or Minutes and stats for Moneyball. The combined mode uses both.
 In FM27 Exporter, **Ctrl+F8** adds every attribute to a custom view that already has at least one. It exports only the
 current page of a paginated list.
 

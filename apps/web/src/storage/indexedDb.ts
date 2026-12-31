@@ -1,5 +1,6 @@
 import { configSchema, roleSchema, tacticSchema } from '@fmrl/data';
 import { AMBITIONS, DEFAULT_CONFIG, type Collection, type Dataset, type Role, type Settings, type Storage, type Tactic } from '@fmrl/engine';
+import { MODE_TEXT } from '../ui/format';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 interface Schema extends DBSchema {
@@ -24,7 +25,7 @@ function repairSettings(saved: Settings): Settings {
   return {
     ...DEFAULT_SETTINGS, ...saved,
     ambition: AMBITIONS.includes(saved.ambition) ? saved.ambition : DEFAULT_SETTINGS.ambition,
-    mode: saved.mode === 'moneyball' ? 'moneyball' : 'scouted',
+    mode: saved.mode in MODE_TEXT ? saved.mode : 'scouted',
     config: config.success ? config.data : DEFAULT_CONFIG,
   };
 }

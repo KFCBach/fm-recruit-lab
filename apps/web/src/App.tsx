@@ -6,6 +6,7 @@ import { SquadScreen } from './screens/SquadScreen';
 import { TacticScreen } from './screens/TacticScreen';
 import { useApp } from './state';
 import { Button } from './ui/controls';
+import { MODE_TEXT } from './ui/format';
 import { Icon } from './ui/Icon';
 
 const SCREENS = {
@@ -52,7 +53,7 @@ function DataStatus(): ReactNode {
   const rows: [string, ReactNode][] = [
     ...([['Squad', 'squad'], ['League', 'league'], ['Shortlist', 'shortlist']] as const)
       .map(([label, id]): [string, ReactNode] => [label, datasets[id]?.players.length ?? 'None']),
-    ['Rated on', settings.mode === 'moneyball' ? 'Match stats' : 'Attributes'],
+    ['Rated on', MODE_TEXT[settings.mode]],
   ];
   return (
     <dl aria-label="Loaded data" className="mt-auto hidden space-y-2 border-t border-white/15 px-3 pt-4 text-sm text-[#b9c4d6] lg:block">

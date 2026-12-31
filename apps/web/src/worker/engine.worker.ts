@@ -1,5 +1,5 @@
 import { ATTRIBUTES, STAT_POSITIONS, STATS } from '@fmrl/data';
-import { analyse, analyseMoneyball, parseExport, type DatasetKind, type Player } from '@fmrl/engine';
+import { analyse, analyseCombined, analyseMoneyball, parseExport, type DatasetKind, type Player } from '@fmrl/engine';
 import type { Reply, Request } from './protocol';
 
 const players: Record<DatasetKind, Player[]> = { squad: [], league: [], shortlist: [] };
@@ -14,7 +14,8 @@ function handle(message: Request): Reply | null {
     case 'analyse': {
       const { mode, ...request } = message.request;
       const input = { ...request, ...players };
-      const result = mode === 'moneyball' ? analyseMoneyball(input, STATS, STAT_POSITIONS) : analyse(input);
+      const result = mode === 'moneyball' ? analyseMoneyball(input, STATS, STAT_POSITIONS)
+        : mode === 'combined' ? analyseCombined(input, STAT_POSITIONS) : analyse(input);
       return { type: 'analysed', id: message.id, result };
     }
   }
