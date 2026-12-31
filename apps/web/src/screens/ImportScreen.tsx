@@ -8,8 +8,8 @@ import { clubText, dateText, feeText, wageText } from '../ui/format';
 
 const KINDS: readonly { id: DatasetKind; title: string; help: string }[] = [
   { id: 'squad', title: 'My squad', help: 'Needed. Your first-team list.' },
-  { id: 'league', title: 'League', help: 'Sets the level you are compared with, and adds candidates.' },
-  { id: 'shortlist', title: 'Shortlist', help: 'Players you are considering, free agents included.' },
+  { id: 'league', title: 'League', help: 'Sets the level and averages your team is compared with.' },
+  { id: 'shortlist', title: 'Shortlist', help: 'The players to recommend from, free agents included.' },
 ];
 const PREVIEW_ROWS = 50;
 

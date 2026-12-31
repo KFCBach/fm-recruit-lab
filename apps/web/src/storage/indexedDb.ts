@@ -13,7 +13,7 @@ type Database = IDBPDatabase<Schema>;
 
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'scouted', ambition: 'midTable', budget: { transfer: null, weeklyWage: null }, gameDate: null,
-  activeTacticId: null, config: DEFAULT_CONFIG,
+  activeTacticId: null, tracked: [], config: DEFAULT_CONFIG,
 };
 
 /** Data saved by an older version of the app may not fit any more, so it is checked when read. */

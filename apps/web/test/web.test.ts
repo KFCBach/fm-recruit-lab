@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 import { FORMATIONS, ROLES } from '@fmrl/data';
-import { DEFAULT_CONFIG, validateTactic, type Tactic } from '@fmrl/engine';
+import { DEFAULT_CONFIG, parseExport, validateTactic, type Tactic } from '@fmrl/engine';
 import { openDB } from 'idb';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, openIndexedDbStorage } from '../src/storage/indexedDb';
 import { memoryStorage } from '../src/storage/memory';
+import { toggleTracked } from '../src/tracked';
 import { copyTactic, moveSlot, pitchPositions, slotLabels, withoutRole } from '../src/tactics';
 
 describe.each([['IndexedDB', () => openIndexedDbStorage('basic')], ['memory', async () => memoryStorage()]])('%s storage', (_, open) => {
@@ -34,6 +35,15 @@ it('skips damaged records and repairs outdated settings', async () => {
   expect(await storage.loadSettings()).toMatchObject({ mode: 'scouted', ambition: 'midTable', config: DEFAULT_CONFIG });
   await raw.put('settings', { ambition: 'title', config: { ...older, need } }, 'main');
   expect((await storage.loadSettings())?.config).toEqual({ ...DEFAULT_CONFIG, profile: { size: 4 }, need: { ...DEFAULT_CONFIG.need, agePoints: 9 } });
+});
+
+it('adds a player to a list, moves them to the other, then removes them', () => {
+  const p = parseExport('Name,UID,Age,Position,Club\nAda,1,20,ST (C),Rovers', { attributes: [] }).players[0]!;
+  const scouting = toggleTracked([], p, 'scouting');
+  expect(scouting).toEqual([{ uid: '1', name: 'Ada', detail: '20, ST (C), Rovers', list: 'scouting' }]);
+  const trial = toggleTracked(scouting, p, 'trial');
+  expect(trial.map((t) => t.list)).toEqual(['trial']);
+  expect(toggleTracked(trial, p, 'trial')).toEqual([]);
 });
 
 describe('tactics', () => {

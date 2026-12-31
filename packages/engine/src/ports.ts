@@ -17,6 +17,9 @@ export interface Dataset {
   report: ParseReport;
 }
 
+/** A player the user marked to follow up in the game. Kept here so it outlives the imported files. */
+export interface TrackedPlayer { uid: string; name: string; detail: string; list: 'scouting' | 'trial' }
+
 export interface Settings {
   /** Rate players on scouted attributes or on match stats alone. */
   mode: 'scouted' | 'moneyball';
@@ -24,6 +27,7 @@ export interface Settings {
   budget: Budget;
   gameDate: string | null;
   activeTacticId: string | null;
+  tracked: TrackedPlayer[];
   config: EngineConfig;
 }
 

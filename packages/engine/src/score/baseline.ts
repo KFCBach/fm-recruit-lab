@@ -1,5 +1,6 @@
 import type { Ambition, EngineConfig } from '../config';
-import type { Player } from '../types';
+import type { AttributeId, Player } from '../types';
+import { attributeOf, midpoint } from './roleFit';
 import { isNatural, slotFit, type CompiledSlot } from './slotFit';
 import { mean, percentile } from './stats';
 
@@ -53,5 +54,31 @@ export function slotBaseline(
     target: percentile(pool.map((s) => s.fit), config.baseline.percentiles[ambition]),
     source: 'league',
     pool: pool.map((s) => s.player),
+  };
+}
+
+/** Means over the players behind the target. */
+export interface PoolAverage {
+  fit: number;
+  ip: number;
+  oop: number;
+  /** By attribute, or by "position:stat" id in Moneyball mode, where it is the real stat. Null when nobody has a value. */
+  values: Record<AttributeId, number | null>;
+}
+
+export function poolAverage(slot: CompiledSlot, pool: readonly Player[], config: EngineConfig): PoolAverage {
+  const fits = pool.map((p) => slotFit(p, slot, config));
+  const valueOf = (p: Player, id: AttributeId): number | undefined => {
+    const stat = id.split(':')[1];
+    if (stat) return p.stats?.[stat];
+    const value = attributeOf(p, id);
+    return value.known ? midpoint(value) : undefined;
+  };
+  return {
+    fit: mean(fits.map((f) => f.mid)), ip: mean(fits.map((f) => f.ip)), oop: mean(fits.map((f) => f.oop)),
+    values: Object.fromEntries(slot.combined.map(([id]) => {
+      const known = pool.map((p) => valueOf(p, id)).filter((v) => v !== undefined);
+      return [id, known.length === 0 ? null : mean(known)];
+    })),
   };
 }

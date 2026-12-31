@@ -62,7 +62,8 @@ Only Player and Position are essential in every file, plus attributes for Scoute
 In FM27 Exporter, **Ctrl+F8** adds every attribute to a custom view that already has at least one. It exports only the
 current page of a paginated list.
 
-Export your squad, a search covering your league, and optionally a shortlist.
+Export your squad, a search covering your league, and a shortlist. Recommendations come from the shortlist. The league file sets the
+level to reach, and its players are recommended only if you tick *Include league players* (`--include-league` on the command line).
 
 ## Layout
 - `packages/engine`: parsing and scoring, see its [README](packages/engine/README.md) for the formulas

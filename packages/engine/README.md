@@ -42,6 +42,9 @@ A slot whose best remaining player has a fit of 0, such as an outfielder in goal
 The six start at their own medians and move up or down by the same amount until the slot fit equals the target.
 Values are rounded down, then raised one at a time until the target is met again.
 
+**Candidates.** The shortlist, plus the league file when `includeLeague` is on. The league average shown beside them is the plain mean
+of the players behind the target.
+
 **Candidate score.** `gain - uncertainty - cost`
 - `gain` is ΔXI, the change in total XI fit with the player in this slot and everyone else re-optimised.
   Fixing the player in slot `s` leaves the other ten slots to the squad, so

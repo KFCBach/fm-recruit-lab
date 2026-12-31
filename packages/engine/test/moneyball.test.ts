@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseMoneyball, DEFAULT_CONFIG, parseExport, type Player, type Slot, type StatPosition } from '../src';
+import { analyseMoneyball, DEFAULT_CONFIG, NO_FILTER, parseExport, type Player, type Slot, type StatPosition } from '../src';
 import { player } from './helpers';
 
 const stats = [{ id: 'minutes', name: 'Minutes', headers: ['Minutes'] }, { id: 'xg', name: 'xG', headers: ['xG/90'] }];
@@ -10,7 +10,8 @@ const p = (uid: string, xg: number, minutes = 2700, slot: Slot = 'ST', rest: Par
   player(uid, [slot], {}, { stats: { xg, minutes }, ...rest });
 const slots = [{ id: 'GK', slot: 'GK' as Slot }, ...Array.from({ length: 10 }, (_, i) => ({ id: `S${i}`, slot: 'ST' as Slot }))]
   .map(({ id, slot }) => ({ id, ipSlot: slot, oopSlot: slot, ipRole: 'x', oopRole: 'x', ipWeight: 0.5 }));
-const run = (squad: Player[], shortlist: Player[] = [], league: Player[] = []) => analyseMoneyball({
+const run = (squad: Player[], shortlist: Player[] = [], league: Player[] = [], filter = NO_FILTER) => analyseMoneyball({
+  filter,
   squad, shortlist, league, tactic: { id: 't', name: 't', styleId: null, slots }, roles: [], styles: [], ambition: 'midTable',
   budget: { transfer: null, weeklyWage: null }, gameDate: '2027-01-01',
   config: { ...DEFAULT_CONFIG, candidates: { ...DEFAULT_CONFIG.candidates, topN: 100 } },
@@ -40,6 +41,12 @@ describe('analyseMoneyball', () => {
   it('keeps the interest from a shortlist copy without minutes', () => {
     const a = run(squad, [player('l39', ['ST'], {}, { interest: 'Interested' })], league);
     expect(find(a, 'l39')!.player.interest).toBe('Interested');
+  });
+  it('uses the league for averages, and as signings only on request', () => {
+    const a = run(squad, [], league);
+    expect(a.slots[1]!.candidates.starters).toEqual([]);
+    expect(a.slots[1]!.average.values['ST:xg']).toBeCloseTo(39 / 80);
+    expect(run(squad, [], league, { ...NO_FILTER, includeLeague: true }).slots[1]!.candidates.starters.length).toBeGreaterThan(0);
   });
   it('gives search targets as real stat values', () => {
     const line = run(squad, [], league).slots[1]!.profile.lines[0]!;

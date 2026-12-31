@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ageRisk, compileTactic, contractRisk, NO_FILTER, passesFilter, costPenalty, coverage, DEFAULT_CONFIG as C, idealProfile, mergePlayers, parseMoney,
-  planSquad, positionPenalty, profileText, rankCandidates, roleFit, slotBaseline, slotFit, slotNeed, toShares, validateTactic,
+  planSquad, poolAverage, positionPenalty, profileText, rankCandidates, roleFit, slotBaseline, slotFit, slotNeed, toShares, validateTactic,
   type StylePreset, type Tactic,
 } from '../src';
 import { percentile } from '../src/score/stats';
@@ -244,6 +244,11 @@ describe('candidates', () => {
     expect(r.starters.map((x) => x.player.uid)).toEqual(['sure', 'vague']);
     expect(r.starters.map((x) => x.flags)).toEqual([[], ['scoutFurther']]);
   });
+});
+
+it('averages known attributes only', () => {
+  const pool = [player('1', ['ST'], { a: exact(10), b: range(4, 8) }), player('2', ['ST'], { a: exact(15) })];
+  expect(poolAverage(st(), pool, C).values).toEqual({ a: 12.5, b: 6, c: null });
 });
 
 it('mergePlayers keeps the better-scouted copy', () => {

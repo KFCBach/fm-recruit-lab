@@ -1,6 +1,6 @@
 import type { Ambition, EngineConfig } from './config';
 import { planSquad, type SlotDepth } from './optimise/bestXI';
-import { slotBaseline } from './score/baseline';
+import { poolAverage, slotBaseline, type PoolAverage } from './score/baseline';
 import { rankCandidates, type Budget, type CandidateFilter, type SlotCandidates } from './score/candidates';
 import { slotNeed, type SlotNeed } from './score/need';
 import { idealProfile, type IdealProfile } from './score/profile';
@@ -28,6 +28,7 @@ export interface SlotReport {
   depth: SlotDepth;
   need: SlotNeed;
   baselineSource: 'league' | 'squad';
+  average: PoolAverage;
   profile: IdealProfile;
   candidates: SlotCandidates;
 }
@@ -78,7 +79,9 @@ export function analyse(input: AnalysisInput): Analysis {
   const { squad, league, config } = input;
   const compiled = compileTactic(input.tactic, input.roles, input.styles);
   const plan = planSquad(compiled, squad, config);
-  const pool = mergePlayers(input.shortlist, league);
+  const listed = new Set(input.shortlist.map((p) => p.uid));
+  // A shortlisted player may be better scouted in the league file, so that copy is always merged in.
+  const pool = mergePlayers(input.shortlist, input.filter?.includeLeague ? league : league.filter((p) => listed.has(p.uid)));
   const candidates = rankCandidates(pool, compiled, plan, squad, input.budget, config, input.filter, input.gameDate);
   const slots = compiled.map((slot, i): SlotReport => {
     const baseline = slotBaseline(slot, league, squad, input.ambition, config);
@@ -87,6 +90,7 @@ export function analyse(input: AnalysisInput): Analysis {
       slot, depth,
       need: slotNeed(depth, baseline.target, input.gameDate, config.need),
       baselineSource: baseline.source,
+      average: poolAverage(slot, baseline.pool, config),
       profile: idealProfile(slot.combined, baseline.pool, baseline.target, config.profile.size),
       candidates: candidates[i]!,
     };

@@ -13,6 +13,8 @@ export interface Budget {
 
 /** Applied before the top N is taken. null = no limit. Unknown ages and prices are kept. */
 export interface CandidateFilter {
+  /** League players set the target level. They are offered as signings only with this on. */
+  includeLeague: boolean;
   maxAge: number | null;
   maxFee: number | null;
   maxWeeklyWage: number | null;
@@ -28,6 +30,7 @@ export interface CandidateFilter {
 }
 
 export const NO_FILTER: CandidateFilter = {
+  includeLeague: false,
   maxAge: null, maxFee: null, maxWeeklyWage: null, maxFitRange: null, freeAgentsOnly: false, contractEndingOnly: false,
   interestedOnly: false, doubtfulOnly: false,
 };
